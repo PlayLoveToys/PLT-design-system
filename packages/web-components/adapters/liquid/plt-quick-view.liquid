@@ -19,10 +19,6 @@
   assign trigger_text = trigger_label | default: 'Quick view'
   assign close_text = close_label | default: 'Close'
   assign dialog_name = title | default: trigger_text
-  assign bundle_url = script_url | default: ''
-  if bundle_url == blank
-    assign bundle_url = 'plt-web-components.bundle.js' | asset_url
-  endif
 -%}
 <plt-quick-view{% if id != blank %} id="{{ id | escape }}"{% endif %}>
   <a class="d-btn d-btn-outline theme-bordered theme-elevated {{ trigger_class | escape }}" href="{{ url | escape }}" data-quick-view-open>{{ trigger_text | escape }}</a>
@@ -38,4 +34,11 @@
     </form>
   </dialog>
 </plt-quick-view>
-{%- if bundle_url != 'none' -%}<script type="module" src="{{ bundle_url | escape }}"></script>{%- endif -%}
+{%- if script_url == blank -%}
+  <script type="module" src="{{ 'plt-web-components.bundle.js' | asset_url }}"></script>
+{%- elsif script_url != 'none' -%}
+  {% comment %} Explicit pre-resolved bundle URL supplied by the host; the default above uses the Shopify CDN. {% endcomment %}
+  {% comment %} theme-check-disable RemoteAsset {% endcomment %}
+  <script type="module" src="{{ script_url | escape }}"></script>
+  {% comment %} theme-check-enable RemoteAsset {% endcomment %}
+{%- endif -%}

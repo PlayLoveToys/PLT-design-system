@@ -8,18 +8,20 @@
   Nombre `plt-navbar` (no `plt-header`): alinea con el custom element, el
   renderer `navbar.liquid` y el prefijo `plt-*.liquid` que copia `sync:plt`.
 
-  @param {array} [links] - Contrato Navbar: `{ label, url, current?, columns? }`
+  @param {object[]} [links] - Contrato Navbar: `{ label, url, current?, columns? }`
   @param {object} [menu] - `linklists` Shopify si el tema no pasa `links` (tres
     niveles: ítem → columnas → enlaces)
   @param {string} site_name - Nombre de la tienda (obligatorio)
   @param {string} [logo_url]
+  @param {number} [logo_width] - Intrinsic width (fallback: 192)
+  @param {number} [logo_height] - Intrinsic height (fallback: 64)
   @param {string} [logo_alt]
   @param {string} [home_url] - Por defecto `routes.root_url` o `/`
   @param {string} [actions] - HTML extra en `d-navbar-end` (búsqueda, etc.)
   @param {string} [mobile_actions] - Panel móvil; por defecto igual que actions
   @param {string} [localization_slot] - HTML del tema (p. ej. `{% form 'localization' %}` con plt-market-selector dentro)
-  @param {array} [countries] - Contrato MarketSelector; con `languages` renderiza plt-market-selector
-  @param {array} [languages]
+  @param {object[]} [countries] - Contrato MarketSelector; con `languages` renderiza plt-market-selector
+  @param {object[]} [languages]
   @param {string} [country_aria_label]
   @param {string} [language_aria_label]
   @param {string} [current_language_label]
@@ -41,10 +43,6 @@
   @param {string} [script_url] - URL del bundle; `none` omite el script
 {% enddoc %}
 {%- liquid
-  assign bundle_url = script_url | default: ''
-  if bundle_url == blank
-    assign bundle_url = 'plt-web-components.bundle.js' | asset_url
-  endif
   assign brand_home = home_url | default: routes.root_url | default: '/'
   assign open_label = menu_open_label | default: 'Open menu'
   assign close_label = menu_close_label | default: 'Close menu'
@@ -108,7 +106,7 @@
       </button>
       <a class="d-btn d-btn-ghost plt-navbar__brand" href="{{ brand_home | escape }}" aria-label="{{ site_name | escape }}">
         {% if logo_url != blank %}
-          <img src="{{ logo_url | escape }}" alt="{{ logo_alt | default: site_name | escape }}">
+          <img src="{{ logo_url | escape }}" width="{{ logo_width | default: 192 | escape }}" height="{{ logo_height | default: 64 | escape }}" alt="{{ logo_alt | default: site_name | escape }}">
         {% else %}
           <span class="theme-headline-sm">{{ site_name | escape }}</span>
         {% endif %}
@@ -221,4 +219,11 @@
   </div>
 </header>
 </plt-navbar>
-{%- if bundle_url != 'none' -%}<script type="module" src="{{ bundle_url | escape }}"></script>{%- endif -%}
+{%- if script_url == blank -%}
+  <script type="module" src="{{ 'plt-web-components.bundle.js' | asset_url }}"></script>
+{%- elsif script_url != 'none' -%}
+  {% comment %} Explicit pre-resolved bundle URL supplied by the host; the default above uses the Shopify CDN. {% endcomment %}
+  {% comment %} theme-check-disable RemoteAsset {% endcomment %}
+  <script type="module" src="{{ script_url | escape }}"></script>
+  {% comment %} theme-check-enable RemoteAsset {% endcomment %}
+{%- endif -%}

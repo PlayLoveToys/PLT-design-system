@@ -201,3 +201,10 @@ y `queries` de Shopify en `groups`.)
 no se editan a mano. Cada uno es autocontenido (sin `{% render %}` ni `{% include %}`
 de otros snippets), tiene `{% doc %}`, escapa los textos y solo deja HTML sin escapar
 en `body`, `content`, `icon`, `newsletter` y `legal`, que el theme debe sanear.
+
+
+### Shopify Theme Check compatibility
+
+Use `object[]` in LiquidDoc for normalized arrays. Image-bearing static adapters accept optional `image_width` / `image_height` (footer and navbar: `logo_width` / `logo_height`; cart line: fields on `line`). Pass the real positive intrinsic dimensions from the platform mapper together. If unavailable, the attributes use the DS media-box ratio as an explicit fallback (not the image's measured dimensions); CSS continues to control the displayed size and object fit. Gallery uses the normalized item/thumbnail dimensions or its square media box. The closed lightbox image is intentionally source-less until JS opens it, so only that exact tag has a scoped dimension-check exception.
+
+For the updated interactive adapters, default module URLs use the Shopify `asset_url` directly; an explicit host-resolved custom URL is supported and only that branch has a scoped RemoteAsset exception. Prefer the default CDN or `script_url: 'none'` when the host already loaded the bundle. Normalized image URLs continue to be checked by Theme Check. Do not change global rules or acceptance baselines.

@@ -41,10 +41,6 @@
       endif
     endfor
   endif
-  assign bundle_url = script_url | default: ''
-  if bundle_url == blank
-    assign bundle_url = 'plt-web-components.bundle.js' | asset_url
-  endif
 -%}
 {%- if media.size > 0 -%}
 <plt-product-gallery class="plt-product-detail__gallery" selected-index="{{ selected_position }}">
@@ -69,11 +65,11 @@
           {%- if zoom_on -%}
             <a class="plt-product-detail__zoom-open" href="{{ item.url | escape }}" data-plt-gallery-zoom-open data-zoom-alt="{{ item_alt | escape }}" aria-label="{{ zoom_text | escape }}">
               <span data-plt-gallery-zoom>
-                <img src="{{ item.url | escape }}"{% if item.srcset != blank %} srcset="{{ item.srcset | escape }}"{% endif %}{% if item.sizes != blank %} sizes="{{ item.sizes | escape }}"{% endif %} alt="{{ item_alt | escape }}"{% if item.width != blank %} width="{{ item.width | escape }}"{% endif %}{% if item.height != blank %} height="{{ item.height | escape }}"{% endif %}{% if forloop.index0 > 0 %} loading="lazy"{% endif %}>
+                <img src="{{ item.url | escape }}"{% if item.srcset != blank %} srcset="{{ item.srcset | escape }}"{% endif %}{% if item.sizes != blank %} sizes="{{ item.sizes | escape }}"{% endif %} alt="{{ item_alt | escape }}" width="{{ item.width | default: 100 | escape }}" height="{{ item.height | default: 100 | escape }}"{% if forloop.index0 > 0 %} loading="lazy"{% endif %}>
               </span>
             </a>
           {%- else -%}
-            <img src="{{ item.url | escape }}"{% if item.srcset != blank %} srcset="{{ item.srcset | escape }}"{% endif %}{% if item.sizes != blank %} sizes="{{ item.sizes | escape }}"{% endif %} alt="{{ item_alt | escape }}"{% if item.width != blank %} width="{{ item.width | escape }}"{% endif %}{% if item.height != blank %} height="{{ item.height | escape }}"{% endif %}{% if forloop.index0 > 0 %} loading="lazy"{% endif %}>
+            <img src="{{ item.url | escape }}"{% if item.srcset != blank %} srcset="{{ item.srcset | escape }}"{% endif %}{% if item.sizes != blank %} sizes="{{ item.sizes | escape }}"{% endif %} alt="{{ item_alt | escape }}" width="{{ item.width | default: 100 | escape }}" height="{{ item.height | default: 100 | escape }}"{% if forloop.index0 > 0 %} loading="lazy"{% endif %}>
           {%- endif -%}
         {%- endif -%}
       </div>
@@ -93,7 +89,7 @@
             endif
           -%}
           <button type="button" role="tab" class="plt-product-detail__thumb" data-plt-gallery-thumb aria-selected="{{ on }}" aria-current="{{ on }}" aria-label="{{ thumb_text | escape }} {{ forloop.index }}">
-            <img src="{{ thumb_src | escape }}" alt="{{ thumb_alt | escape }}"{% if item.thumbnail_width != blank %} width="{{ item.thumbnail_width | escape }}"{% endif %}{% if item.thumbnail_height != blank %} height="{{ item.thumbnail_height | escape }}"{% endif %} loading="lazy">
+            <img src="{{ thumb_src | escape }}" alt="{{ thumb_alt | escape }}" width="{{ item.thumbnail_width | default: 64 | escape }}" height="{{ item.thumbnail_height | default: 64 | escape }}" loading="lazy">
           </button>
         {%- endfor -%}
       </div>
@@ -112,9 +108,19 @@
   {%- if zoom_on -%}
     <dialog class="plt-product-detail__lightbox" data-plt-gallery-lightbox aria-label="{{ zoom_text | escape }}">
       <button type="button" class="d-btn d-btn-sm d-btn-circle d-btn-ghost" data-plt-gallery-lightbox-close aria-label="{{ close_text | escape }}">✕</button>
+      {% comment %} The closed lightbox has no src; JavaScript supplies the selected image on open. No intrinsic dimensions are known here. {% endcomment %}
+      {% comment %} theme-check-disable ImgWidthAndHeight {% endcomment %}
       <img data-plt-gallery-lightbox-image alt="">
+      {% comment %} theme-check-enable ImgWidthAndHeight {% endcomment %}
     </dialog>
   {%- endif -%}
 </plt-product-gallery>
 {%- endif -%}
-{%- if bundle_url != 'none' -%}<script type="module" src="{{ bundle_url | escape }}"></script>{%- endif -%}
+{%- if script_url == blank -%}
+  <script type="module" src="{{ 'plt-web-components.bundle.js' | asset_url }}"></script>
+{%- elsif script_url != 'none' -%}
+  {% comment %} Explicit pre-resolved bundle URL supplied by the host; the default above uses the Shopify CDN. {% endcomment %}
+  {% comment %} theme-check-disable RemoteAsset {% endcomment %}
+  <script type="module" src="{{ script_url | escape }}"></script>
+  {% comment %} theme-check-enable RemoteAsset {% endcomment %}
+{%- endif -%}
