@@ -6,7 +6,7 @@
   Without JavaScript the fallback shows the line and a quantity form that
   posts to /cart/change.
 
-  @param {object} line - { id, title, price, quantity, url?, image_url?, image_alt?, variant_title?, compare_at_price?, max_quantity?, index? }. `index` is the 1-based cart line used by the no-JS form.
+  @param {object} line - { id, title, price, quantity, url?, image_url?, image_alt?, image_width?, image_height?, variant_title?, compare_at_price?, max_quantity?, index? }. `index` is the 1-based cart line used by the no-JS form.
   @param {string} [cart_url] - Form action of the no-JS fallback (default: /cart/change)
   @param {string} [remove_label]
   @param {string} [decrease_label]
@@ -20,10 +20,6 @@
   assign quantity_text = quantity_label | default: 'Quantity'
   assign update_text = update_label | default: 'Update'
   assign change_url = cart_url | default: '/cart/change'
-  assign bundle_url = script_url | default: ''
-  if bundle_url == blank
-    assign bundle_url = 'plt-web-components.bundle.js' | asset_url
-  endif
 -%}
 {%- capture line_json -%}
   {"id":{{ line.id | json }},"title":{{ line.title | json }},"url":{% if line.url != blank %}{{ line.url | json }}{% else %}null{% endif %},"imageUrl":{% if line.image_url != blank %}{{ line.image_url | json }}{% else %}null{% endif %},"imageAlt":{% if line.image_url != blank %}{{ line.image_alt | default: line.title | json }}{% else %}null{% endif %},"variantTitle":{% if line.variant_title != blank %}{{ line.variant_title | json }}{% else %}null{% endif %},"quantity":{{ line.quantity | json }},"price":{{ line.price | json }},"compareAtPrice":{% if line.compare_at_price != blank %}{{ line.compare_at_price | json }}{% else %}null{% endif %}{% if line.max_quantity != blank %},"maxQuantity":{{ line.max_quantity | json }}{% endif %}}
@@ -34,7 +30,7 @@
 <plt-cart-line line="{{ line_json | strip | escape }}" labels="{{ labels_json | strip | escape }}">
   <article data-plt-fallback class="plt-cart-line">
     <div class="plt-cart-line__media">
-      {%- if line.image_url != blank -%}<img src="{{ line.image_url | escape }}" alt="{{ line.image_alt | default: line.title | escape }}" loading="lazy">{%- endif -%}
+      {%- if line.image_url != blank -%}<img src="{{ line.image_url | escape }}" width="{{ line.image_width | default: 100 | escape }}" height="{{ line.image_height | default: 100 | escape }}" alt="{{ line.image_alt | default: line.title | escape }}" loading="lazy">{%- endif -%}
     </div>
     <div>
       <h3 class="theme-headline-sm plt-cart-line__title">
@@ -53,4 +49,11 @@
     </div>
   </article>
 </plt-cart-line>
-{%- if bundle_url != 'none' -%}<script type="module" src="{{ bundle_url | escape }}"></script>{%- endif -%}
+{%- if script_url == blank -%}
+  <script type="module" src="{{ 'plt-web-components.bundle.js' | asset_url }}"></script>
+{%- elsif script_url != 'none' -%}
+  {% comment %} Explicit pre-resolved bundle URL supplied by the host; the default above uses the Shopify CDN. {% endcomment %}
+  {% comment %} theme-check-disable RemoteAsset {% endcomment %}
+  <script type="module" src="{{ script_url | escape }}"></script>
+  {% comment %} theme-check-enable RemoteAsset {% endcomment %}
+{%- endif -%}

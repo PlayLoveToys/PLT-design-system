@@ -5,6 +5,8 @@
 
   @param {string} [color] - CSS colour value
   @param {string} [image_url] - Image URL
+  @param {number} [image_width] - Intrinsic width (fallback: design media box 32)
+  @param {number} [image_height] - Intrinsic height (fallback: design media box 32)
   @param {string} [image_alt] - Image alt (default: label)
   @param {string} [label] - Accessible name
   @param {string} [size] - sm or md (default)
@@ -22,6 +24,6 @@
   {% if label != blank %}role="img" aria-label="{{ label | escape }}"{% endif %}
 >
   {% if image_url != blank %}
-    <img src="{{ image_url | escape }}" alt="{{ image_alt | default: label | escape }}">
+    <img src="{{ image_url | escape }}" width="{{ image_width | default: 32 | escape }}" height="{{ image_height | default: 32 | escape }}" alt="{{ image_alt | default: label | escape }}">
   {% endif %}
 </span>

@@ -3,8 +3,8 @@
   pasa `countries` y `languages` ya resueltos, o envuelve este snippet dentro de
   `{% form 'localization' %}` y sustituye las URLs en Liquid antes del render.
 
-  @param {array} countries - `{ label, url, current? }`
-  @param {array} languages - `{ label, url, current? }`
+  @param {object[]} countries - `{ label, url, current? }`
+  @param {object[]} languages - `{ label, url, current? }`
   @param {string} [country_aria_label]
   @param {string} [language_aria_label]
   @param {string} [current_language_label]

@@ -35,10 +35,6 @@
   assign wait = debounce | default: 200
   assign label_text = input_label | default: 'Search'
   assign submit_text = submit_label | default: 'Search'
-  assign bundle_url = script_url | default: ''
-  if bundle_url == blank
-    assign bundle_url = 'plt-web-components.bundle.js' | asset_url
-  endif
 -%}
 {%- capture labels_json -%}
   {"input":{{ label_text | json }},"submit":{{ submit_text | json }}{% if loading_label != blank %},"loading":{{ loading_label | json }}{% endif %}{% if empty_label != blank %},"empty":{{ empty_label | json }}{% endif %}{% if count_label != blank %},"count":{{ count_label | json }}{% endif %}{% if view_all_label != blank %},"viewAll":{{ view_all_label | json }}{% endif %}}
@@ -58,4 +54,11 @@
     <button class="d-btn d-btn-primary theme-bordered theme-elevated theme-label-bold" type="submit">{{ submit_text | escape }}</button>
   </form>
 </plt-predictive-search>
-{%- if bundle_url != 'none' -%}<script type="module" src="{{ bundle_url | escape }}"></script>{%- endif -%}
+{%- if script_url == blank -%}
+  <script type="module" src="{{ 'plt-web-components.bundle.js' | asset_url }}"></script>
+{%- elsif script_url != 'none' -%}
+  {% comment %} Explicit pre-resolved bundle URL supplied by the host; the default above uses the Shopify CDN. {% endcomment %}
+  {% comment %} theme-check-disable RemoteAsset {% endcomment %}
+  <script type="module" src="{{ script_url | escape }}"></script>
+  {% comment %} theme-check-enable RemoteAsset {% endcomment %}
+{%- endif -%}

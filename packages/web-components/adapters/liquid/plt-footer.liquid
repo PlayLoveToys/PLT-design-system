@@ -6,6 +6,8 @@
   @param {string} site_name - Brand / store name
   @param {string} [home_url] - Logo link (default: /)
   @param {string} [logo_url] - Logo image URL
+  @param {number} [logo_width] - Intrinsic width (fallback: design media box 300)
+  @param {number} [logo_height] - Intrinsic height (fallback: design media box 200)
   @param {string} [logo_alt] - Logo alt (default: site_name)
   @param {string} [tagline] - Short brand line
   @param {object[]} [social] - [{ label, url }]
@@ -21,7 +23,7 @@
       <div class="plt-footer__brand">
         <a class="plt-footer__logo" href="{{ home_url | default: '/' | escape }}" aria-label="{{ site_name | escape }}">
           {% if logo_url != blank %}
-            <img src="{{ logo_url | escape }}" alt="{{ logo_alt | default: site_name | escape }}">
+            <img src="{{ logo_url | escape }}" width="{{ logo_width | default: 300 | escape }}" height="{{ logo_height | default: 200 | escape }}" alt="{{ logo_alt | default: site_name | escape }}">
           {% else %}
             <span class="theme-headline-sm">{{ site_name | escape }}</span>
           {% endif %}

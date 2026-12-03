@@ -13,6 +13,6 @@
   {% if label != blank %}role="img" aria-label="{{ label | escape }}"{% endif %}
 >
   {% if image_url != blank %}
-    <img src="{{ image_url | escape }}" alt="{{ image_alt | default: label | escape }}">
+    <img src="{{ image_url | escape }}" width="{{ image_width | default: 32 | escape }}" height="{{ image_height | default: 32 | escape }}" alt="{{ image_alt | default: label | escape }}">
   {% endif %}
 </span>
