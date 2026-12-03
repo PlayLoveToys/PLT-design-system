@@ -861,6 +861,8 @@ plt-quick-view dialog::backdrop {
   vertical-align: middle;
 }
 .plt-swatch--sm { width: 1rem; height: 1rem; }
+.plt-swatch--circle { border-radius: 50%; }
+.plt-swatch--square { border-radius: 0; }
 .plt-swatch img { width: 100%; height: 100%; object-fit: cover; }
 
 /* FAQ / product details: daisyUI collapses stacked under a .plt-faq wrapper. */
