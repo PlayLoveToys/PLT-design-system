@@ -21,17 +21,17 @@ export const STATIC_ADAPTERS = {
   "plt-article-card": {
     renderer: "editorial-card",
     summary: "EditorialCard (article / blog card). Normalized text inputs are escaped.",
-    params: ["title|string|Card title", "url|string|Article URL", "[image_url]|string|Cover image URL", "[image_alt]|string|Image alt (default: title)", "[meta]|string|Meta line (date, author, …)", "[excerpt]|string|Short description", "[action_label]|string|Link label (default: Read more)"],
+    params: ["title|string|Card title", "url|string|Article URL", "[image_url]|string|Cover image URL", "[image_width]|number|Intrinsic width (fallback: design media box 160)", "[image_height]|number|Intrinsic height (fallback: design media box 90)", "[image_alt]|string|Image alt (default: title)", "[meta]|string|Meta line (date, author, …)", "[excerpt]|string|Short description", "[action_label]|string|Link label (default: Read more)"],
   },
   "plt-collection-card": {
     renderer: "collection-card",
     summary: "CollectionCard (media card linking to a collection).",
-    params: ["title|string|Collection title", "url|string|Collection URL", "[image_url]|string|Image URL", "[image_alt]|string|Image alt (default: title)", "[description]|string|Short description"],
+    params: ["title|string|Collection title", "url|string|Collection URL", "[image_url]|string|Image URL", "[image_width]|number|Intrinsic width (fallback: design media box 100)", "[image_height]|number|Intrinsic height (fallback: design media box 100)", "[image_alt]|string|Image alt (default: title)", "[description]|string|Short description"],
   },
   "plt-swatch": {
     renderer: "swatch",
     summary: "Swatch: a colour chip or a small image.",
-    params: ["[color]|string|CSS colour value", "[image_url]|string|Image URL", "[image_alt]|string|Image alt (default: label)", "[label]|string|Accessible name", "[size]|string|sm or md (default)"],
+    params: ["[color]|string|CSS colour value", "[image_url]|string|Image URL", "[image_width]|number|Intrinsic width (fallback: design media box 32)", "[image_height]|number|Intrinsic height (fallback: design media box 32)", "[image_alt]|string|Image alt (default: label)", "[label]|string|Accessible name", "[size]|string|sm or md (default)"],
   },
   "plt-buy-bar": {
     renderer: "sticky-add-to-cart",
@@ -61,7 +61,7 @@ export const STATIC_ADAPTERS = {
   "plt-location-card": {
     renderer: "location-card",
     summary: "LocationCard (media card; not a CollectionCard).",
-    params: ["title|string|Location name", "url|string|Location URL", "[image_url]|string|Image URL", "[image_alt]|string|Image alt (default: title)", "[meta]|string|Meta line", "[description]|string|Short description"],
+    params: ["title|string|Location name", "url|string|Location URL", "[image_url]|string|Image URL", "[image_width]|number|Intrinsic width (fallback: design media box 100)", "[image_height]|number|Intrinsic height (fallback: design media box 100)", "[image_alt]|string|Image alt (default: title)", "[meta]|string|Meta line", "[description]|string|Short description"],
   },
   "plt-newsletter": {
     renderer: "newsletter",
@@ -71,7 +71,7 @@ export const STATIC_ADAPTERS = {
   "plt-footer": {
     renderer: "footer",
     summary: "Footer. `newsletter` and `legal` are trusted, pre-rendered HTML blocks (for example another plt-* snippet captured by the theme).",
-    params: ["site_name|string|Brand / store name", "[home_url]|string|Logo link (default: /)", "[logo_url]|string|Logo image URL", "[logo_alt]|string|Logo alt (default: site_name)", "[tagline]|string|Short brand line", "[social]|object[]|[{ label, url }]", "[columns]|object[]|[{ title, links: [{ label, url }] }]", "[newsletter]|string|Trusted HTML for the newsletter slot", "[legal]|string|Trusted HTML for the legal row", "[copyright]|string|Copyright line (default: site_name)"],
+    params: ["site_name|string|Brand / store name", "[home_url]|string|Logo link (default: /)", "[logo_url]|string|Logo image URL", "[logo_width]|number|Intrinsic width (fallback: design media box 300)", "[logo_height]|number|Intrinsic height (fallback: design media box 200)", "[logo_alt]|string|Logo alt (default: site_name)", "[tagline]|string|Short brand line", "[social]|object[]|[{ label, url }]", "[columns]|object[]|[{ title, links: [{ label, url }] }]", "[newsletter]|string|Trusted HTML for the newsletter slot", "[legal]|string|Trusted HTML for the legal row", "[copyright]|string|Copyright line (default: site_name)"],
   },
 };
 

@@ -2,7 +2,7 @@
 <article class="d-card bg-base-100 theme-bordered theme-elevated plt-media-card plt-editorial-card">
   {% if image_url != blank %}
     <a class="plt-media-card__media" href="{{ url | escape }}">
-      <img src="{{ image_url | escape }}" alt="{{ image_alt | default: title | escape }}" loading="lazy">
+      <img src="{{ image_url | escape }}" width="{{ image_width | default: 160 | escape }}" height="{{ image_height | default: 90 | escape }}" alt="{{ image_alt | default: title | escape }}" loading="lazy">
     </a>
   {% endif %}
   <div class="d-card-body plt-media-card__body">

@@ -5,7 +5,7 @@
       <div class="plt-footer__brand">
         <a class="plt-footer__logo" href="{{ home_url | default: '/' | escape }}" aria-label="{{ site_name | escape }}">
           {% if logo_url != blank %}
-            <img src="{{ logo_url | escape }}" alt="{{ logo_alt | default: site_name | escape }}">
+            <img src="{{ logo_url | escape }}" width="{{ logo_width | default: 300 | escape }}" height="{{ logo_height | default: 200 | escape }}" alt="{{ logo_alt | default: site_name | escape }}">
           {% else %}
             <span class="theme-headline-sm">{{ site_name | escape }}</span>
           {% endif %}

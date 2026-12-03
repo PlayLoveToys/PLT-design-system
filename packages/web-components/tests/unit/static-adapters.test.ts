@@ -52,6 +52,18 @@ describe("static Liquid adapters (DS#23)", () => {
     expect(fromAdapter.trim().length).toBeGreaterThan(0);
   });
 
+  it("renders intrinsic dimensions or a documented design-box fallback", async () => {
+    const engine = shopifyLiquid(adapters);
+    for (const name of ["plt-article-card", "plt-collection-card", "plt-location-card", "plt-swatch"]) {
+      const html = await engine.parseAndRender(await read(`${adapters}${name}.liquid`), {...samples[name], image_url: "/image.jpg", image_width: 640, image_height: 480});
+      expect(html).toContain('width="640" height="480"');
+      const fallback = await engine.parseAndRender(await read(`${adapters}${name}.liquid`), {...samples[name], image_url: "/image.jpg"});
+      expect(fallback).toMatch(/<img[^>]*width="[1-9]\d*" height="[1-9]\d*"/);
+    }
+    const footer = await engine.parseAndRender(await read(`${adapters}plt-footer.liquid`), {...samples["plt-footer"], logo_url: "/logo.png", logo_width: 300, logo_height: 120});
+    expect(footer).toContain('width="300" height="120"');
+  });
+
   it("escapes normalized text but passes trusted HTML slots through", async () => {
     const engine = shopifyLiquid(adapters);
     const card = await engine.parseAndRender(await read(`${adapters}plt-article-card.liquid`), samples["plt-article-card"]);
