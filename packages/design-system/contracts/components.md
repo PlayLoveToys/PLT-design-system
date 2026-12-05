@@ -496,3 +496,7 @@ as fallback.
 grid uses CSS Grid. masonry uses CSS multi-column flow with break-inside
 protection so cards of different heights pack vertically into columns without
 span classes or JavaScript. Source and keyboard order remain the document order.
+
+## Gradient surface (`playlovetoys` theme)
+
+Class hooks for chrome that wears the signature gradient. `.plt-gradient-surface` goes on a navbar or footer: links, headings, labels, ghost/outline buttons and focus rings turn white, `d-btn-primary` turns white with primary ink, and fields stay white. `.plt-surface-reset` goes on a panel that opens from it (dropdown, mega menu, drawer, dialog) to restore the light surface. `--plt-gradient-surface` holds the gradient. Other themes do not define these hooks.
