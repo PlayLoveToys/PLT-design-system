@@ -357,6 +357,22 @@
   align-items: center;
   gap: 0.5rem;
 }
+/* Platform-injected navbar actions: preserve native link/summary behaviour.
+   Consumers may supply --plt-navbar-icon-color for a merchant-defined surface. */
+.plt-navbar__icon-action {
+  color: var(--plt-navbar-icon-color, var(--plt-color-base-content));
+}
+@media (max-width: 989px) {
+  .plt-navbar__icon-action {
+    width: 44px;
+    height: 44px;
+  }
+  .plt-navbar__icon-action svg.icon,
+  .plt-navbar__icon-action .svg-wrapper > svg {
+    width: 20px;
+    height: 20px;
+  }
+}
 .plt-navbar__mobile {
   display: none;
   flex-direction: column;
