@@ -3,10 +3,19 @@ interface Props {
   title: string;
   eyebrow?: string;
   description?: string;
-  as?: "h1" | "h2" | "h3";
+  descriptionHtml?: string;
+  as?: "h1" | "h2" | "h3" | "h4";
 }
 
-const { title, eyebrow, description, as: HeadingTag = "h1" } = Astro.props;
+const {
+  title,
+  eyebrow,
+  description,
+  descriptionHtml,
+  as = "h1",
+} = Astro.props;
+const HeadingTag = as === "h2" || as === "h3" || as === "h4" ? as : "h1";
+const hasDescriptionSlot = Astro.slots.has("description") || Astro.slots.has("default");
 ---
 
 <header class="plt-section-header">
@@ -16,5 +25,14 @@ const { title, eyebrow, description, as: HeadingTag = "h1" } = Astro.props;
     </span>
   )}
   <HeadingTag class="theme-headline-lg plt-section-header__title">{title}</HeadingTag>
-  {description && <p class="theme-body-lg plt-section-header__description">{description}</p>}
+  {hasDescriptionSlot ? (
+    <div class="plt-prose plt-section-header__description">
+      <slot name="description" />
+      <slot />
+    </div>
+  ) : descriptionHtml ? (
+    <div class="plt-prose plt-section-header__description" set:html={descriptionHtml} />
+  ) : (
+    description && <p class="theme-body-lg plt-section-header__description">{description}</p>
+  )}
 </header>

@@ -1,11 +1,20 @@
-{% comment %} PLT SectionHeader renderer. Normalized text inputs are escaped. {% endcomment %}
+{% comment %} PLT SectionHeader renderer. Normalized text inputs are escaped; `description_html` is trusted pre-sanitized HTML. {% endcomment %}
+{%- liquid
+  case as
+    when 'h2', 'h3', 'h4'
+      assign heading_tag = as
+    else
+      assign heading_tag = 'h1'
+  endcase
+-%}
 <header class="plt-section-header">
   {% if eyebrow != blank %}
     <span class="d-badge d-badge-secondary theme-label-bold plt-section-header__eyebrow">{{ eyebrow | escape }}</span>
   {% endif %}
-  {% assign heading_tag = as | default: 'h1' %}
   <{{ heading_tag }} class="theme-headline-lg plt-section-header__title">{{ title | escape }}</{{ heading_tag }}>
-  {% if description != blank %}
+  {% if description_html != blank %}
+    <div class="plt-prose plt-section-header__description">{{ description_html }}</div>
+  {% elsif description != blank %}
     <p class="theme-body-lg plt-section-header__description">{{ description | escape }}</p>
   {% endif %}
 </header>

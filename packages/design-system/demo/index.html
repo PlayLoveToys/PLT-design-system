@@ -166,6 +166,12 @@
 
     <section id="commerce" class="demo-stack">
       <h2 class="theme-headline-sm">Commerce shell</h2>
+      <div class="demo-row">
+        <span class="plt-swatch plt-swatch--sm" style="background-color: var(--plt-color-primary);" role="img" aria-label="Small swatch"></span>
+        <span class="plt-swatch plt-swatch--md plt-swatch--round" style="background-color: var(--plt-color-secondary);" role="img" aria-label="Medium round swatch"></span>
+        <span class="plt-swatch plt-swatch--md plt-swatch--round plt-swatch--unavailable" style="background-color: var(--plt-color-accent);" role="img" aria-label="Unavailable swatch"></span>
+        <button class="d-btn d-btn-secondary theme-bordered theme-elevated plt-animate-attention" type="button">Attention CTA</button>
+      </div>
       <div class="demo-grid">
         <article class="plt-cart-line">
           <div class="plt-cart-line__media"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect fill='%23e8e0d5' width='80' height='80'/%3E%3C/svg%3E" alt=""></div>
@@ -198,6 +204,36 @@
           </aside>
         </div>
       </div>
+      <section class="plt-comparison-table" aria-label="Model comparison">
+        <header class="plt-comparison-table__header">
+          <h3 class="theme-headline-sm">Model comparison</h3>
+          <p class="plt-comparison-table__note">Responsive specification table using daisyUI d-table and semantic tokens.</p>
+        </header>
+        <div class="plt-comparison-table__scroll">
+          <table class="d-table plt-comparison-table__table">
+            <thead>
+              <tr>
+                <th scope="col">Specification</th>
+                <th scope="col"><a href="#">Edition A</a><span class="plt-comparison-table__col-meta">$79.00</span></th>
+                <th scope="col"><a href="#">Edition B</a><span class="plt-comparison-table__col-meta">$119.00</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Battery</th>
+                <td data-label="Edition A">90 min</td>
+                <td data-label="Edition B">120 min</td>
+              </tr>
+              <tr>
+                <th scope="row">Water resistance</th>
+                <td data-label="Edition A">IPX7</td>
+                <td data-label="Edition B">IPX7</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="plt-comparison-table__footer">Specifications verified from manufacturer datasheets.</footer>
+      </section>
     </section>
 
     <footer class="d-footer plt-footer" style="padding:2rem;">
