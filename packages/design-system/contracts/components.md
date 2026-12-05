@@ -476,3 +476,23 @@ No storefront (Liquid, Astro, Hydrogen) may define its own theme tokens
 `themes/*.css` file) and the shared primitives/typography from this package.
 Shopify-specific glue (section spacing, Alpine `x-cloak`, cart dialog chrome)
 may stay in the application. See `docs/storefront-visual-parity.md`.
+
+
+## BlogArticlesGrid
+
+A blog article listing container uses .plt-blog-articles-grid and
+.plt-blog-articles-grid__item on each card wrapper. Set data-layout to grid or
+masonry.
+
+Optional responsive column hints use CSS custom properties:
+--plt-blog-articles-grid-columns-mobile,
+--plt-blog-articles-grid-columns-tablet,
+--plt-blog-articles-grid-columns-desktop, and
+--plt-blog-articles-grid-columns-wide (integer values from 1 to 4). The
+consumer owns the merchant-facing settings and supplies these values. Grid gaps
+use the theme's mobile/desktop grid spacing variables, with PLT section spacing
+as fallback.
+
+grid uses CSS Grid. masonry uses CSS multi-column flow with break-inside
+protection so cards of different heights pack vertically into columns without
+span classes or JavaScript. Source and keyboard order remain the document order.
