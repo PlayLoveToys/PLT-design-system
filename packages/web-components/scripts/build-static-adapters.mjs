@@ -31,7 +31,7 @@ export const STATIC_ADAPTERS = {
   "plt-swatch": {
     renderer: "swatch",
     summary: "Swatch: a colour chip or a small image.",
-    params: ["[color]|string|CSS colour value", "[image_url]|string|Image URL", "[image_width]|number|Intrinsic width (fallback: design media box 32)", "[image_height]|number|Intrinsic height (fallback: design media box 32)", "[image_alt]|string|Image alt (default: label)", "[label]|string|Accessible name", "[size]|string|sm or md (default)"],
+    params: ["[color]|string|CSS colour value", "[image_url]|string|Image URL", "[image_width]|number|Intrinsic width (fallback: design media box 32)", "[image_height]|number|Intrinsic height (fallback: design media box 32)", "[image_alt]|string|Image alt (default: label)", "[label]|string|Accessible name", "[size]|string|sm or md (default)", "[shape]|string|circle or square; omit to retain the theme selector radius", "[image_focal_x]|number|Normalized horizontal focal point percentage (0–100)", "[image_focal_y]|number|Normalized vertical focal point percentage (0–100)"],
   },
   "plt-buy-bar": {
     renderer: "sticky-add-to-cart",

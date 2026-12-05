@@ -64,6 +64,26 @@ describe("static Liquid adapters (DS#23)", () => {
     expect(footer).toContain('width="300" height="120"');
   });
 
+  it("supports explicit swatch shapes and numeric image focal points without changing defaults", async () => {
+    const engine = shopifyLiquid(adapters);
+    const source = await read(`${adapters}plt-swatch.liquid`);
+    const render = (props: Record<string, unknown>) => engine.parseAndRender(source, props);
+    const circle = await render({color:"#ff0066", shape:"circle", label:"Pink"});
+    expect(circle).toContain('class="plt-swatch plt-swatch--circle"');
+    expect(circle).toContain('aria-label="Pink"');
+    const square = await render({shape:"square", size:"sm", image_url:"/swatch.jpg", image_width:120, image_height:80, image_focal_x:25, image_focal_y:70});
+    expect(square).toContain('class="plt-swatch plt-swatch--sm plt-swatch--square"');
+    expect(square).toContain('width="120" height="80"');
+    expect(square).toContain('object-position: 25% 70%;');
+    const edges = await render({image_url:"/swatch.jpg", image_focal_x:0, image_focal_y:150});
+    expect(edges).toContain('object-position: 0% 100%;');
+    const incomplete = await render({image_url:"/swatch.jpg", image_focal_x:25});
+    expect(incomplete).not.toContain("object-position:");
+    const fallback = await render({color:"#ff0066", shape:"invalid"});
+    expect(fallback).toContain('class="plt-swatch"');
+    expect(fallback).not.toContain("plt-swatch--");
+  });
+
   it("escapes normalized text but passes trusted HTML slots through", async () => {
     const engine = shopifyLiquid(adapters);
     const card = await engine.parseAndRender(await read(`${adapters}plt-article-card.liquid`), samples["plt-article-card"]);

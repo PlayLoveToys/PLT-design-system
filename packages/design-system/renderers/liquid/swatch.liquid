@@ -1,10 +1,19 @@
 {% comment %}
-  PLT Swatch. Optional color, image_url, image_alt, label, size (sm|md).
+  PLT Swatch. Optional color, image_url, image_alt, label, size (sm|md), shape, image_focal_x/y.
 {% endcomment %}
 {%- liquid
   assign swatch_class = 'plt-swatch'
   if size == 'sm'
     assign swatch_class = swatch_class | append: ' plt-swatch--sm'
+  endif
+  if shape == 'circle'
+    assign swatch_class = swatch_class | append: ' plt-swatch--circle'
+  elsif shape == 'square'
+    assign swatch_class = swatch_class | append: ' plt-swatch--square'
+  endif
+  if image_focal_x != blank and image_focal_y != blank
+    assign focal_x = image_focal_x | plus: 0 | at_least: 0 | at_most: 100
+    assign focal_y = image_focal_y | plus: 0 | at_least: 0 | at_most: 100
   endif
 -%}
 <span
@@ -13,6 +22,6 @@
   {% if label != blank %}role="img" aria-label="{{ label | escape }}"{% endif %}
 >
   {% if image_url != blank %}
-    <img src="{{ image_url | escape }}" width="{{ image_width | default: 32 | escape }}" height="{{ image_height | default: 32 | escape }}" alt="{{ image_alt | default: label | escape }}">
+    <img src="{{ image_url | escape }}" width="{{ image_width | default: 32 | escape }}" height="{{ image_height | default: 32 | escape }}" alt="{{ image_alt | default: label | escape }}"{% if image_focal_x != blank and image_focal_y != blank %} style="object-position: {{ focal_x }}% {{ focal_y }}%;"{% endif %}>
   {% endif %}
 </span>

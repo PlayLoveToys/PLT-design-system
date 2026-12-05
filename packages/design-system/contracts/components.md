@@ -249,7 +249,7 @@ Stacking: `position: fixed` at `z-index: 30` — the page must put its parent st
 
 Optional: `color` (CSS colour for `background-color`), `image_url`, `image_alt`, `label` (accessible name), `size` (`sm` | `md`, default `md`).
 
-Colour or image presentation only. Availability and variant selection stay outside (OptionPicker / VariantPicker). Anatomy: `.plt-swatch` (`.plt-swatch--sm` when `size` is `sm`).
+Colour or image presentation only. Availability and variant selection stay outside (OptionPicker / VariantPicker). Anatomy: `.plt-swatch` (`.plt-swatch--sm` when `size` is `sm`). Static Liquid renderer/adapter also accepts optional `shape` (`circle` | `square`, omitted uses the selector radius token), `image_width` and `image_height` (positive intrinsic dimensions), and paired numeric `image_focal_x` / `image_focal_y` (percentage coordinates, clamped to 0–100). A missing coordinate keeps the default image position. These presentation parameters do not change the interactive VariantPicker data contract. Other renderers can use the shared shape modifiers.
 
 ## OptionPicker
 
