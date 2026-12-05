@@ -111,7 +111,7 @@ Required: `site_name`, `links` — array of `{ label, url, current?, columns? }`
 
 Optional: `logo_url`, `logo_alt`, `home_url`.
 
-Interactive slots (search, cart) stay outside the contract; platforms inject them via named slots (`actions`, `mobile-actions`). Behaviour is bundled: the component root is wrapped in `<plt-navbar>` (`@playlovetoys/web-components`, Lit), which drives `data-plt-navbar-toggle` / `aria-expanded` / `aria-controls` / `data-open` for the mobile menu (click to open/close, Escape closes and returns focus, click-outside closes) and the mega menu (below). No platform JS required. Emits `plt:navbar-toggle` (`{ open }`) and `plt:megamenu-toggle` (`{ id, open }`).
+Interactive slots (search, cart) stay outside the contract; platforms inject them via named slots (`actions`, `mobile-actions`). Platform icon links and menu/search summaries can opt into `.plt-navbar__icon-action`: its icon box is 20×20px and its action box is 44×44px at widths up to 989px, without replacing native controls or changing desktop icon geometry. The class uses `--plt-navbar-icon-color` (default `--plt-color-base-content`) for both SVGs drawn with `currentColor` and their parent action; consumers set that variable on the header for merchant-defined light/dark surfaces. Platform-specific layering overrides may be needed until legacy header styles are retired. Behaviour is bundled: the component root is wrapped in `<plt-navbar>` (`@playlovetoys/web-components`, Lit), which drives `data-plt-navbar-toggle` / `aria-expanded` / `aria-controls` / `data-open` for the mobile menu (click to open/close, Escape closes and returns focus, click-outside closes) and the mega menu (below). No platform JS required. Emits `plt:navbar-toggle` (`{ open }`) and `plt:megamenu-toggle` (`{ id, open }`).
 
 Opt-in capabilities of `<plt-navbar>`, switched on by an attribute or by the markup that carries it; a frontend that uses none of them behaves as before. They serve frontends that keep their own navbar markup (a Shopify theme with featured cards, say) and want the shared behaviour:
 
@@ -476,3 +476,23 @@ No storefront (Liquid, Astro, Hydrogen) may define its own theme tokens
 `themes/*.css` file) and the shared primitives/typography from this package.
 Shopify-specific glue (section spacing, Alpine `x-cloak`, cart dialog chrome)
 may stay in the application. See `docs/storefront-visual-parity.md`.
+
+
+## BlogArticlesGrid
+
+A blog article listing container uses .plt-blog-articles-grid and
+.plt-blog-articles-grid__item on each card wrapper. Set data-layout to grid or
+masonry.
+
+Optional responsive column hints use CSS custom properties:
+--plt-blog-articles-grid-columns-mobile,
+--plt-blog-articles-grid-columns-tablet,
+--plt-blog-articles-grid-columns-desktop, and
+--plt-blog-articles-grid-columns-wide (integer values from 1 to 4). The
+consumer owns the merchant-facing settings and supplies these values. Grid gaps
+use the theme's mobile/desktop grid spacing variables, with PLT section spacing
+as fallback.
+
+grid uses CSS Grid. masonry uses CSS multi-column flow with break-inside
+protection so cards of different heights pack vertically into columns without
+span classes or JavaScript. Source and keyboard order remain the document order.
