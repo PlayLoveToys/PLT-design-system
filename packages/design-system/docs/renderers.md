@@ -10,17 +10,15 @@ The renderer layer maps normalized component contracts to platform syntax while 
 - Hero
 - PromoStrip
 - Newsletter
+### Editorial & comparison
 - SectionHeader
 - EditorialCard
 - SplitCta
 - Breadcrumbs
-
-### Docs / editorial shell (Astro-only)
-- PageOutline — in-page heading outline (`plt-docs-toc*`); optional slot for secondary nav
-- NavTree — grouped doc navigation (`d-menu` + `plt-docs-nav-tree`)
-- EditorialShell — content-region grid with sticky aside/rail (`plt-editorial-shell`)
-
-These three have Astro renderers only until a Liquid consumer exists. Do not add Liquid stubs for parity alone. The consuming docs app owns manifests, sync, Content Layer, and presenters; the design system owns chrome markup, tokens, and CSS.
+- PageOutline — in-page heading outline (`plt-docs-toc*`); optional slot / `content` HTML for secondary nav
+- NavTree — grouped editorial/glossary navigation (`d-menu` + `plt-docs-nav-tree`)
+- EditorialShell — content-region grid with mobile drawer aside and sticky columns (`d-drawer` + `plt-editorial-shell`)
+- ComparisonTable — responsive specification comparison table (`d-table` + `plt-comparison-table`)
 
 ### Shell
 - Navbar
@@ -40,7 +38,7 @@ These three have Astro renderers only until a Liquid consumer exists. Do not add
 - Pagination
 - EmptyState
 
-Most storefront components have a Liquid renderer under `renderers/liquid/` and an Astro renderer under `renderers/astro/`. Docs/editorial shell units (`PageOutline`, `NavTree`, `EditorialShell`) are Astro-only until a Liquid consumer exists.
+Every storefront component (including `PageOutline`, `NavTree`, `EditorialShell`, and `ComparisonTable`) has a Liquid renderer under `renderers/liquid/` and an Astro renderer under `renderers/astro/`.
 
 Units the website still needs, and units that must stay in the application, are listed in the repository doc `docs/storefront-component-inventory.md`. Do not add a renderer until that inventory marks the unit as missing.
 
@@ -75,7 +73,8 @@ Liquid and Astro may differ syntactically, but equivalent renderers must emit th
 - EmptyState: `d-alert`, `d-btn`
 - PageOutline: `plt-docs-toc` (details/chevron are `plt-docs-toc*` extensions; no daisyUI TOC part)
 - NavTree: `d-menu`, `plt-docs-nav-tree`
-- EditorialShell: `plt-editorial-shell` (layout composition; no daisyUI page-shell part)
+- EditorialShell: `d-drawer`, `plt-editorial-shell` (layout composition + mobile drawer)
+- ComparisonTable: `d-table`, `plt-comparison-table`
 
 PLT `theme-*` classes apply brand treatment. `plt-*` classes may extend composition where daisyUI has no corresponding component part, but may not replace a daisyUI component class.
 

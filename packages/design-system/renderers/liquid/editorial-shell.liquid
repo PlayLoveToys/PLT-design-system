@@ -1,0 +1,61 @@
+{% comment %} PLT EditorialShell renderer. `main`, `aside`, and `rail` are trusted pre-rendered HTML slots. {% endcomment %}
+{%- liquid
+  assign resolved_main_id = main_id | default: 'main'
+  case main_tag
+    when 'div'
+      assign resolved_main_tag = 'div'
+    else
+      assign resolved_main_tag = 'main'
+  endcase
+  assign resolved_aside_id = aside_id | default: 'plt-editorial-aside'
+  assign toggle_id = resolved_aside_id | append: '-toggle'
+  assign toggle_label = aside_toggle_label | default: 'Open navigation'
+  assign close_label = aside_close_label | default: 'Close navigation'
+  assign aside_label = aside_aria_label | default: 'Documentation navigation'
+  assign has_aside = false
+  if aside != blank
+    assign has_aside = true
+  endif
+  assign has_rail = false
+  if rail != blank
+    assign has_rail = true
+  endif
+  assign shell_classes = 'plt-editorial-shell'
+  if has_aside
+    assign shell_classes = shell_classes | append: ' plt-editorial-shell--with-aside d-drawer lg:d-drawer-open'
+  endif
+  if has_rail
+    assign shell_classes = shell_classes | append: ' plt-editorial-shell--with-rail'
+  endif
+-%}
+<div class="{{ shell_classes }}">
+  {% if has_aside %}
+    <input id="{{ toggle_id | escape }}" type="checkbox" class="d-drawer-toggle plt-editorial-shell__aside-toggle">
+  {% endif %}
+  <div class="plt-editorial-shell__content d-drawer-content">
+    {% if has_aside %}
+      <label for="{{ toggle_id | escape }}" class="d-btn d-btn-outline plt-editorial-shell__aside-trigger" aria-label="{{ toggle_label | escape }}">
+        <span aria-hidden="true">☰</span> {{ toggle_label | escape }}
+      </label>
+    {% endif %}
+    <{{ resolved_main_tag }} id="{{ resolved_main_id | escape }}" class="plt-editorial-shell__main">
+      {{ main }}
+    </{{ resolved_main_tag }}>
+    {% if has_rail %}
+      <aside class="plt-editorial-shell__rail"{% if rail_aria_label != blank %} aria-label="{{ rail_aria_label | escape }}"{% endif %}>
+        {{ rail }}
+      </aside>
+    {% endif %}
+  </div>
+  {% if has_aside %}
+    <div class="d-drawer-side">
+      <label for="{{ toggle_id | escape }}" class="d-drawer-overlay" aria-label="{{ close_label | escape }}"></label>
+      <aside class="plt-editorial-shell__aside" aria-label="{{ aside_label | escape }}">
+        <label for="{{ toggle_id | escape }}" class="d-btn d-btn-ghost d-btn-sm d-btn-square plt-editorial-shell__aside-close" aria-label="{{ close_label | escape }}">
+          <span aria-hidden="true">×</span>
+        </label>
+        {{ aside }}
+      </aside>
+    </div>
+  {% endif %}
+</div>

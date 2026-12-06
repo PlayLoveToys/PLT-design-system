@@ -1,8 +1,8 @@
 // @vitest-environment node
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { STATIC_ADAPTERS, buildAdapter } from "../../scripts/build-static-adapters.mjs";
+import { STATIC_ADAPTERS, buildAdapter, isValidDocType } from "../../scripts/build-static-adapters.mjs";
 import { shopifyLiquid } from "../fixtures/liquid.mjs";
 
 const adapters = fileURLToPath(new URL("../../adapters/liquid/", import.meta.url));
@@ -22,14 +22,63 @@ const samples: Record<string, Record<string, unknown>> = {
   "plt-location-card": { title: "Montréal", url: "/pages/montreal", meta: "QC", description: "Store" },
   "plt-newsletter": { heading: "Join", body: "Deals", form_action: "/contact#newsletter", input_name: "contact[email]" },
   "plt-footer": { site_name: "PLT", tagline: "Play", social: [{ label: "Instagram", url: "https://instagram.com/plt" }], columns: [{ title: "Help", links: [{ label: "FAQ", url: "/faq" }] }], newsletter: "<div id=nl></div>", legal: "<p>Legal</p>" },
+  "plt-search-field": { action: "/search", value: "vibe", placeholder: "Search catalog", submit_label: "Go" },
+  "plt-section-header": { title: "Glossary <A-Z>", eyebrow: "Reference", description: "Plain text", as: "h2" },
+  "plt-editorial-shell": { main: "<article>Body</article>", aside: "<nav>Side</nav>", rail: "<aside>TOC</aside>", aside_toggle_label: "Browse" },
+  "plt-nav-tree": {
+    current_path: "/glossary/term-a/",
+    groups: [
+      {
+        label: "A",
+        items: [
+          { title: "Term A", href: "/glossary/term-a" },
+          { label: "Term B", url: "/glossary/term-b" },
+        ],
+        children: [{ label: "Sub", items: [{ title: "Child", href: "/glossary/child", current: true }] }],
+      },
+    ],
+  },
+  "plt-page-outline": {
+    items: [
+      { depth: 2, slug: "intro", text: "Intro" },
+      { depth: 3, slug: "details", text: "Details" },
+      { depth: 2, slug: "summary", text: "Summary" },
+    ],
+    content: "<p>Related</p>",
+  },
+  "plt-comparison-table": {
+    heading: "Compare",
+    note: "Side by side",
+    columns: [
+      { label: "Model A", url: "/products/a", meta: "$79" },
+      { label: "Model B", meta: "$99" },
+    ],
+    rows: [
+      { label: "Battery", values: ["90 min", "120 min"] },
+      { label: "App", values: ["Yes"] },
+    ],
+    footer: '<p>Sources: <a href="/sources">Lab</a></p>',
+  },
 };
 
 describe("static Liquid adapters (DS#23)", () => {
-  it("covers the 11 static renderers", () => {
+  it("covers the 17 static renderers", () => {
     expect(names.sort()).toEqual([
-      "plt-article-card", "plt-buy-bar", "plt-chip-pills", "plt-collection-card", "plt-footer", "plt-link-grid",
-      "plt-location-card", "plt-newsletter", "plt-prose", "plt-swatch", "plt-trust-bar",
+      "plt-article-card", "plt-buy-bar", "plt-chip-pills", "plt-collection-card", "plt-comparison-table",
+      "plt-editorial-shell", "plt-footer", "plt-link-grid", "plt-location-card", "plt-nav-tree",
+      "plt-newsletter", "plt-page-outline", "plt-prose", "plt-search-field", "plt-section-header",
+      "plt-swatch", "plt-trust-bar",
     ]);
+  });
+
+  it("validates LiquidDoc @param types and rejects {array}", () => {
+    expect(isValidDocType("string")).toBe(true);
+    expect(isValidDocType("object[]")).toBe(true);
+    expect(isValidDocType("filter[]")).toBe(true);
+    expect(isValidDocType("swatch")).toBe(true);
+    expect(isValidDocType("array")).toBe(false);
+    expect(isValidDocType("bogus")).toBe(false);
+    expect(isValidDocType("")).toBe(false);
   });
 
   it.each(names)("%s is current, Shopify-valid and self-contained", async (name) => {
@@ -97,5 +146,166 @@ describe("static Liquid adapters (DS#23)", () => {
     const footer = await engine.parseAndRender(await read(`${adapters}plt-footer.liquid`), samples["plt-footer"]);
     expect(footer).toContain('<div id=nl></div>');
     expect(footer).toContain("<p>Legal</p>");
+  });
+
+  it("supports swatch size, shape, unavailable, custom class, and intrinsic dimensions", async () => {
+    const engine = shopifyLiquid(adapters);
+    const tpl = await read(`${adapters}plt-swatch.liquid`);
+    const mdRound = await engine.parseAndRender(tpl, {
+      image_url: "/swatch.jpg",
+      size: "md",
+      shape: "round",
+      unavailable: true,
+      class: 'theme-bordered "x"',
+      label: 'Coral "A"',
+    });
+    expect(mdRound).toContain('class="plt-swatch plt-swatch--md plt-swatch--round plt-swatch--unavailable theme-bordered &#34;x&#34;"');
+    expect(mdRound).toContain('width="32" height="32"');
+    expect(mdRound).toContain('aria-label="Coral &#34;A&#34;"');
+
+    const defaultSize = await engine.parseAndRender(tpl, { image_url: "/swatch.jpg", label: "Default" });
+    expect(defaultSize).toContain('class="plt-swatch"');
+    expect(defaultSize).toContain('width="20" height="20"');
+
+    const smSize = await engine.parseAndRender(tpl, { image_url: "/swatch.jpg", size: "sm" });
+    expect(smSize).toContain('class="plt-swatch plt-swatch--sm"');
+    expect(smSize).toContain('width="16" height="16"');
+
+    const nonPositive = await engine.parseAndRender(tpl, {
+      image_url: "/swatch.jpg",
+      size: "md",
+      image_width: 0,
+      image_height: -5,
+    });
+    expect(nonPositive).toContain('width="32" height="32"');
+
+    const stringZero = await engine.parseAndRender(tpl, {
+      image_url: "/swatch.jpg",
+      image_width: "0",
+      image_height: "-10",
+    });
+    expect(stringZero).toContain('width="20" height="20"');
+  });
+
+  it("hardens section-header heading tags and supports description_html", async () => {
+    const engine = shopifyLiquid(adapters);
+    const tpl = await read(`${adapters}plt-section-header.liquid`);
+    const injected = await engine.parseAndRender(tpl, { title: "Title <x>", as: "script", description: "Plain <p>" });
+    expect(injected).toContain('<h1 class="theme-headline-lg plt-section-header__title">Title &lt;x&gt;</h1>');
+    expect(injected).toContain('<p class="theme-body-lg plt-section-header__description">Plain &lt;p&gt;</p>');
+
+    const rich = await engine.parseAndRender(tpl, { title: "Heading", as: "h3", description_html: "<p>Rich <em>HTML</em></p>" });
+    expect(rich).toContain('<h3 class="theme-headline-lg plt-section-header__title">Heading</h3>');
+    expect(rich).toContain('<div class="plt-prose plt-section-header__description"><p>Rich <em>HTML</em></p></div>');
+  });
+
+  it("renders editorial-shell, nav-tree, page-outline, and comparison-table contracts accurately", async () => {
+    const engine = shopifyLiquid(adapters);
+
+    const shellTpl = await read(`${adapters}plt-editorial-shell.liquid`);
+    const shell = await engine.parseAndRender(shellTpl, {
+      main: "<p>Main</p>",
+      aside: "<nav>Aside</nav>",
+      rail: "<aside>Rail</aside>",
+      aside_toggle_label: 'Open <"menu">',
+    });
+    expect(shell).toContain("plt-editorial-shell--with-aside d-drawer lg:d-drawer-open");
+    expect(shell).toContain("plt-editorial-shell--with-rail");
+    expect(shell).toContain('aria-label="Open &lt;&#34;menu&#34;&gt;"');
+    expect(shell).toContain('<main id="main" class="plt-editorial-shell__main">');
+    expect(shell).toContain('<aside class="plt-editorial-shell__rail">');
+
+    const shellDiv = await engine.parseAndRender(shellTpl, {
+      main: "<p>Nested</p>",
+      rail: "<nav>Outline</nav>",
+      main_id: "glossary-main",
+      main_tag: "div",
+      rail_aria_label: 'On this "page"',
+    });
+    expect(shellDiv).toContain('<div id="glossary-main" class="plt-editorial-shell__main">');
+    expect(shellDiv).not.toContain("<main");
+    expect(shellDiv).toContain('<aside class="plt-editorial-shell__rail" aria-label="On this &#34;page&#34;">');
+
+    const shellInvalidTag = await engine.parseAndRender(shellTpl, {
+      main: "<p>Fallback</p>",
+      main_tag: "section",
+    });
+    expect(shellInvalidTag).toContain('<main id="main" class="plt-editorial-shell__main">');
+    expect(shellInvalidTag).not.toContain("<section");
+
+    const navTreeTpl = await read(`${adapters}plt-nav-tree.liquid`);
+    expect(navTreeTpl).toContain("@param {object[]} groups - [{ label, items: [{ title|label, href|url, current? }], children? }]");
+    const navTree = await engine.parseAndRender(navTreeTpl, {
+      current_path: "/glossary/alpha/",
+      groups: [
+        {
+          label: "Group <1>",
+          items: [
+            { title: "Alpha", href: "/glossary/alpha" },
+            { title: "Beta", href: "/glossary/beta", current: false },
+            { label: "Gamma", url: "/glossary/gamma/" },
+          ],
+          children: [{ label: "Sub", items: [{ title: "Sub1", href: "/glossary/alpha/", current: false }] }],
+        },
+      ],
+    });
+    expect(navTree).toContain("Group &lt;1&gt;");
+    expect(navTree).toContain('href="/glossary/alpha"');
+    expect(navTree).toContain('class="plt-text-highlight" aria-current="page"');
+    expect(navTree).toMatch(/href="\/glossary\/beta"\s*>/);
+    expect(navTree).toMatch(/href="\/glossary\/alpha\/"\s*>/);
+
+    const outlineSolo = await engine.parseAndRender(await read(`${adapters}plt-page-outline.liquid`), {
+      items: [{ depth: 1, slug: "skip", text: "Skip" }],
+      content: "<div>Extra</div>",
+    });
+    expect(outlineSolo).toContain("plt-docs-toc__section--solo");
+    expect(outlineSolo).not.toContain("Skip");
+
+    const outlineTree = await engine.parseAndRender(await read(`${adapters}plt-page-outline.liquid`), samples["plt-page-outline"]);
+    expect(outlineTree).toContain("<details open>");
+    expect(outlineTree).toContain("plt-docs-toc__chevron");
+    expect(outlineTree).toContain('href="#details"');
+    expect(outlineTree).toContain('href="#summary"');
+
+    const table = await engine.parseAndRender(await read(`${adapters}plt-comparison-table.liquid`), {
+      ...samples["plt-comparison-table"],
+      heading: "Compare <1>",
+      empty_value: "N/A",
+      rows: [
+        ...samples["plt-comparison-table"].rows,
+        { label: "Waterproof", values: [false, true] },
+      ],
+    });
+    expect(table).toContain('<table class="d-table plt-comparison-table__table">');
+    expect(table).toContain('<th scope="col">Specification</th>');
+    expect(table).toContain('<th scope="row">App</th>');
+    expect(table).toContain('<td data-label="Model B">N/A</td>');
+    expect(table).toContain('<td data-label="Model A">false</td>');
+    expect(table).toContain('<td data-label="Model B">true</td>');
+    expect(table).toContain('<a href="/sources">Lab</a>');
+    expect(table).toContain("Compare &lt;1&gt;");
+  });
+
+  it("enforces Theme Check LiquidDoc and ImgWidthAndHeight invariants on all plt-*.liquid adapters", async () => {
+    const files = (await readdir(adapters)).filter((f) => /^plt-.*\.liquid$/.test(f)).sort();
+    expect(files.length).toBeGreaterThanOrEqual(names.length);
+    for (const file of files) {
+      const source = await read(`${adapters}${file}`);
+      const docMatch = source.match(/\{%-?\s*doc\s*-?%\}([\s\S]*?)\{%-?\s*enddoc\s*-?%\}/);
+      if (docMatch) {
+        for (const m of docMatch[1].matchAll(/@param\s+\{([^}]+)\}/g)) {
+          expect(isValidDocType(m[1].trim()), `${file} has invalid @param type {${m[1]}}`).toBe(true);
+        }
+      }
+      const cleaned = source.replace(
+        /\{%-?\s*comment\s*-?%\}[\s\S]*?theme-check-disable\b[^\n%]*ImgWidthAndHeight[\s\S]*?\{%-?\s*endcomment\s*-?%\}[\s\S]*?(?:\{%-?\s*comment\s*-?%\}[\s\S]*?theme-check-enable\b[\s\S]*?\{%-?\s*endcomment\s*-?%\}|$)/g,
+        "",
+      );
+      for (const img of cleaned.matchAll(/<img\b[^>]*>/gi)) {
+        expect(img[0], `${file} missing width= on <img>`).toMatch(/\bwidth\s*=/);
+        expect(img[0], `${file} missing height= on <img>`).toMatch(/\bheight\s*=/);
+      }
+    }
   });
 });

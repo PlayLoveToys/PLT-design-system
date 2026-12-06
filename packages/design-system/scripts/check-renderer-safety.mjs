@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
@@ -121,12 +122,90 @@ const requiredEscapes = {
   "renderers/liquid/cart-summary.liquid": [
     "{{ subtotal | escape }}",
   ],
+  "renderers/liquid/editorial-shell.liquid": [
+    "{{ toggle_label | escape }}",
+    "{{ close_label | escape }}",
+    "{{ aside_label | escape }}",
+  ],
+  "renderers/liquid/nav-tree.liquid": [
+    "{{ group.label | escape }}",
+    "{{ item_href | escape }}",
+    "{{ item_title | escape }}",
+  ],
+  "renderers/liquid/page-outline.liquid": [
+    "{{ item.slug | escape }}",
+    "{{ item.text | escape }}",
+    "{{ label | default: 'On this page' | escape }}",
+  ],
+  "renderers/liquid/comparison-table.liquid": [
+    "{{ heading | escape }}",
+    "{{ col.label | escape }}",
+    "{{ row.label | escape }}",
+    "{{ cell_val | escape }}",
+  ],
 };
 
 for (const [path, snippets] of Object.entries(requiredEscapes)) {
   const text = await readFile(join(root, path), "utf8");
   for (const snippet of snippets) {
     if (!text.includes(snippet)) errors.push(`${path} is missing escaped output ${snippet}`);
+  }
+}
+
+const VALID_DOC_BASE_TYPES = new Set([
+  "string", "number", "boolean", "object",
+  "article", "blog", "cart", "collection", "color", "comment", "country",
+  "currency", "customer", "filter", "filter_value", "font", "form",
+  "gift_card", "image", "line_item", "link", "linklist", "location",
+  "market", "media", "metafield", "metaobject", "order", "page",
+  "paginate", "part", "product", "recommendations", "route", "search",
+  "section", "selling_plan", "shop", "swatch", "taxonomy_category",
+  "template", "transaction", "unit_price_measurement", "url", "variant", "video",
+]);
+
+function isValidDocType(type) {
+  if (!type || type === "array") return false;
+  const base = type.endsWith("[]") ? type.slice(0, -2) : type;
+  return VALID_DOC_BASE_TYPES.has(base);
+}
+
+function checkLiquidThemeSafety(label, source) {
+  const docMatch = source.match(/\{%-?\s*doc\s*-?%\}([\s\S]*?)\{%-?\s*enddoc\s*-?%\}/);
+  if (docMatch) {
+    for (const match of docMatch[1].matchAll(/@param\s+\{([^}]+)\}/g)) {
+      const paramType = match[1].trim();
+      if (!isValidDocType(paramType)) {
+        errors.push(`${label} uses invalid LiquidDoc @param type {${paramType}} (use {object[]} instead of {array})`);
+      }
+    }
+  }
+
+  const withoutDisabled = source.replace(
+    /\{%-?\s*comment\s*-?%\}[\s\S]*?theme-check-disable\b[^\n%]*ImgWidthAndHeight[\s\S]*?\{%-?\s*endcomment\s*-?%\}[\s\S]*?(?:\{%-?\s*comment\s*-?%\}[\s\S]*?theme-check-enable\b[\s\S]*?\{%-?\s*endcomment\s*-?%\}|$)/g,
+    "",
+  );
+  for (const imgMatch of withoutDisabled.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = imgMatch[0];
+    if (!/\bwidth\s*=/.test(tag) || !/\bheight\s*=/.test(tag)) {
+      errors.push(`${label} has <img> without explicit width= and height= attributes: ${tag}`);
+    }
+  }
+}
+
+const staticAdaptersScript = join(root, "../web-components/scripts/build-static-adapters.mjs");
+if (existsSync(staticAdaptersScript)) {
+  const { STATIC_ADAPTERS } = await import(staticAdaptersScript);
+  for (const spec of Object.values(STATIC_ADAPTERS)) {
+    const relPath = `renderers/liquid/${spec.renderer}.liquid`;
+    checkLiquidThemeSafety(relPath, await readFile(join(root, relPath), "utf8"));
+  }
+}
+
+const adaptersDir = join(root, "../web-components/adapters/liquid");
+if (existsSync(adaptersDir)) {
+  const adapterFiles = (await readdir(adaptersDir)).filter((f) => /^plt-.*\.liquid$/.test(f)).sort();
+  for (const file of adapterFiles) {
+    checkLiquidThemeSafety(`../web-components/adapters/liquid/${file}`, await readFile(join(adaptersDir, file), "utf8"));
   }
 }
 

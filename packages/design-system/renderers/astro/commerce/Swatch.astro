@@ -4,18 +4,52 @@ interface Props {
   imageUrl?: string;
   imageAlt?: string;
   label?: string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "default";
+  shape?: "square" | "round";
+  unavailable?: boolean;
+  class?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
-const { color, imageUrl, imageAlt = "", label, size = "md" } = Astro.props;
-const className = size === "sm" ? "plt-swatch plt-swatch--sm" : "plt-swatch";
+const {
+  color,
+  imageUrl,
+  imageAlt = "",
+  label,
+  size = "default",
+  shape = "square",
+  unavailable = false,
+  class: extraClass,
+  imageWidth,
+  imageHeight,
+} = Astro.props;
+
+const defaultDim = size === "sm" ? 16 : size === "md" ? 32 : 20;
+const classes = [
+  "plt-swatch",
+  size === "sm" && "plt-swatch--sm",
+  size === "md" && "plt-swatch--md",
+  shape === "round" && "plt-swatch--round",
+  unavailable && "plt-swatch--unavailable",
+  extraClass,
+];
 ---
 
 <span
-  class={className}
+  class:list={classes}
   style={color ? `background-color: ${color}` : undefined}
   role={label ? "img" : undefined}
   aria-label={label}
 >
-  {imageUrl && <img src={imageUrl} alt={imageAlt || label || ""} />}
+  {
+    imageUrl && (
+      <img
+        src={imageUrl}
+        width={imageWidth ?? defaultDim}
+        height={imageHeight ?? defaultDim}
+        alt={imageAlt || label || ""}
+      />
+    )
+  }
 </span>
