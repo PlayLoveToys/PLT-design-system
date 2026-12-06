@@ -1,15 +1,38 @@
 {% comment %}
-  PLT Swatch. Optional color, image_url, image_alt, label, size (sm|md), shape, image_focal_x/y.
+  PLT Swatch. Optional color, image_url, image_width, image_height, image_alt, label, size (sm|md|default), shape (circle|round|square; omitted keeps the selector radius), unavailable (boolean), class, image_focal_x/y.
 {% endcomment %}
 {%- liquid
   assign swatch_class = 'plt-swatch'
+  assign default_dim = 20
   if size == 'sm'
     assign swatch_class = swatch_class | append: ' plt-swatch--sm'
+    assign default_dim = 16
+  elsif size == 'md'
+    assign swatch_class = swatch_class | append: ' plt-swatch--md'
+    assign default_dim = 32
   endif
   if shape == 'circle'
     assign swatch_class = swatch_class | append: ' plt-swatch--circle'
+  elsif shape == 'round'
+    assign swatch_class = swatch_class | append: ' plt-swatch--round'
   elsif shape == 'square'
     assign swatch_class = swatch_class | append: ' plt-swatch--square'
+  endif
+  if unavailable
+    assign swatch_class = swatch_class | append: ' plt-swatch--unavailable'
+  endif
+  if class != blank
+    assign swatch_class = swatch_class | append: ' ' | append: class
+  endif
+  assign resolved_width = default_dim
+  assign resolved_height = default_dim
+  assign numeric_width = image_width | plus: 0 | floor
+  assign numeric_height = image_height | plus: 0 | floor
+  if numeric_width > 0
+    assign resolved_width = numeric_width
+  endif
+  if numeric_height > 0
+    assign resolved_height = numeric_height
   endif
   if image_focal_x != blank and image_focal_y != blank
     assign focal_x = image_focal_x | plus: 0 | at_least: 0 | at_most: 100
@@ -17,11 +40,11 @@
   endif
 -%}
 <span
-  class="{{ swatch_class }}"
+  class="{{ swatch_class | escape }}"
   {% if color != blank %}style="background-color: {{ color | escape }};"{% endif %}
   {% if label != blank %}role="img" aria-label="{{ label | escape }}"{% endif %}
 >
   {% if image_url != blank %}
-    <img src="{{ image_url | escape }}" width="{{ image_width | default: 32 | escape }}" height="{{ image_height | default: 32 | escape }}" alt="{{ image_alt | default: label | escape }}"{% if image_focal_x != blank and image_focal_y != blank %} style="object-position: {{ focal_x }}% {{ focal_y }}%;"{% endif %}>
+    <img src="{{ image_url | escape }}" width="{{ resolved_width | escape }}" height="{{ resolved_height | escape }}" alt="{{ image_alt | default: label | escape }}"{% if image_focal_x != blank and image_focal_y != blank %} style="object-position: {{ focal_x }}% {{ focal_y }}%;"{% endif %}>
   {% endif %}
 </span>

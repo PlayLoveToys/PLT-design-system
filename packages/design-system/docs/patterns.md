@@ -149,6 +149,53 @@ Form submission remains platform-specific.
 
 Route construction remains outside the component.
 
+## Motion & Attention Utilities
+
+Design tokens in `src/tokens/motion.css` define standard durations, easings, and attention offsets (`--plt-motion-duration-*`, `--plt-motion-ease-*`, `--plt-motion-attention-distance`, `--plt-motion-attention-angle`).
+
+- `.plt-animate-attention` — horizontal micro-oscillation burst (`@keyframes plt-attention-x`)
+- `.plt-animate-attention--tilt` — subtle rotational burst (`@keyframes plt-attention-tilt`)
+
+Both utilities only animate under `@media (prefers-reduced-motion: no-preference)` and resolve to `animation: none` under `@media (prefers-reduced-motion: reduce)`.
+
+## Editorial Index Patterns
+
+Tokenized directory and editorial index compositions in `src/patterns.css`:
+
+- `.plt-jump-nav` / `.plt-jump-nav__list` / `.plt-jump-nav__btn` — horizontal scrollable A–Z or category jump strip (with `.plt-jump-nav__btn--disabled` / `[aria-disabled="true"]`)
+- `.plt-locale-tabs` / `.plt-locale-tabs__item` — multi-locale switcher bar
+- `.plt-compact-list` — dense index row list
+- `.plt-media-row-card` — horizontal `5rem` square thumbnail + metadata + link card
+
+## Comparison Table
+
+```html
+<section class="plt-comparison-table" aria-label="Product comparison">
+  <header class="plt-comparison-table__header">
+    <h2 class="theme-headline-sm">Compare models</h2>
+    <p class="plt-comparison-table__note">Specifications at a glance.</p>
+  </header>
+  <div class="plt-comparison-table__scroll">
+    <table class="d-table plt-comparison-table__table">
+      <thead>
+        <tr>
+          <th scope="col">Specification</th>
+          <th scope="col"><a href="#">Model A</a><span class="plt-comparison-table__col-meta">$79.00</span></th>
+          <th scope="col"><a href="#">Model B</a><span class="plt-comparison-table__col-meta">$119.00</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Battery</th>
+          <td data-label="Model A">90 min</td>
+          <td data-label="Model B">120 min</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+```
+
 ## Deliberately outside the visual core
 
 - product swatches and variant availability resolution

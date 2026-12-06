@@ -12,7 +12,10 @@
   --plt-price-tracking: 0.04em;
 }
 
-.theme-headline-lg {
+.theme-headline-lg,
+.theme-headline-xl,
+.theme-headline-2xl,
+.theme-headline-3xl {
   font-family: var(--plt-font-display);
   font-size: var(--plt-text-display);
   line-height: 1;
@@ -20,6 +23,10 @@
   letter-spacing: var(--plt-heading-tracking);
   text-transform: var(--plt-heading-transform);
 }
+
+.theme-headline-xl { font-size: var(--plt-text-display-xl); }
+.theme-headline-2xl { font-size: var(--plt-text-display-2xl); }
+.theme-headline-3xl { font-size: var(--plt-text-display-3xl); }
 
 .theme-headline-sm {
   font-family: var(--plt-font-display);

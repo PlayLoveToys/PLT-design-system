@@ -12,6 +12,8 @@ interface Props {
   asideToggleLabel?: string;
   /** Accessible label for the button/overlay that closes the aside drawer. */
   asideCloseLabel?: string;
+  /** Optional accessible label for the sticky rail aside landmark. */
+  railAriaLabel?: string;
 }
 
 const {
@@ -21,6 +23,7 @@ const {
   asideId = "plt-editorial-aside",
   asideToggleLabel = "Open navigation",
   asideCloseLabel = "Close navigation",
+  railAriaLabel,
 } = Astro.props;
 const hasAside = showAside ?? Astro.slots.has("aside");
 const hasRail = showRail ?? Astro.slots.has("rail");
@@ -64,7 +67,7 @@ const toggleId = `${asideId}-toggle`;
     </main>
     {
       hasRail && (
-        <aside class="plt-editorial-shell__rail">
+        <aside class="plt-editorial-shell__rail" aria-label={railAriaLabel || undefined}>
           <slot name="rail" />
         </aside>
       )

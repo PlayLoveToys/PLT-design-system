@@ -65,15 +65,16 @@ These 23 contracts already have Astro and Liquid renderers. The storefront gap i
 | `EditorialCard` | Article or story summary. |
 | `SplitCta` | Copy plus media callout. Not used by the storefront yet. |
 
-### Docs / editorial shell (Astro-only)
+### Editorial & docs shell
 
-Consumed by `plt-docs`. No Liquid renderers until a Liquid consumer exists.
+Consumed by `plt-docs` and the editorial Liquid theme. Both Astro and Liquid renderers exist.
 
 | Component | Role |
 | --- | --- |
-| `PageOutline` | In-page heading outline (`h2`/`h3`). Optional slot for secondary nav (e.g. `NavTree`). |
-| `NavTree` | Grouped documentation navigation tree. |
-| `EditorialShell` | Content-region grid (aside / main / rail) with sticky columns. App keeps document header, footer, SourceRepos, and sync. |
+| `PageOutline` | In-page heading outline (`h2`/`h3`). Optional slot / `content` HTML for secondary nav (e.g. `NavTree`). |
+| `NavTree` | Grouped documentation / glossary navigation tree. |
+| `EditorialShell` | Content-region grid (aside / main / rail) with mobile drawer and sticky columns. App keeps document header, footer, SourceRepos, and sync. |
+| `ComparisonTable` | Accessible responsive `d-table` specification comparison table. |
 
 ### Commerce
 

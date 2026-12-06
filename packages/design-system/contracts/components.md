@@ -83,7 +83,7 @@ Submission handling, customer tagging, validation services and persistence stay 
 
 Required: `title`.
 
-Optional: `eyebrow`, `description`, `as` (`h1|h2|h3`, default `h1`).
+Optional: `eyebrow`, `description` (plain text, escaped), `description_html` (trusted pre-sanitized HTML rendered inside `.plt-prose`), `as` (`h1|h2|h3|h4`, default `h1`).
 
 ## EditorialCard
 
@@ -245,13 +245,28 @@ Fixed bottom bar for phones/tablets (`.plt-buy-bar`). Children / slots:
 - Astro: default slot (typically price + ATC form); optional named slots are not required in v1.
 - Liquid: `content` HTML (price + form), pre-assembled by the consumer.
 
-Stacking: `position: fixed` at `z-index: 30` — the page must put its parent stacking context at `z-index: 30` or later positioned content paints over it, and leave bottom padding so the bar never covers the footer. Hidden from 64rem up. Scroll visibility / shake / price sync stay in the app.
+Stacking: `position: fixed` at `z-index: 30` — the page must put its parent stacking context at `z-index: 30` or later positioned content paints over it, and leave bottom padding so the bar never covers the footer. Hidden from 64rem up. Scroll visibility, price sync, and attention-trigger timing stay in the app; attention motion uses the shared `.plt-animate-attention` / `.plt-animate-attention--tilt` utilities (see **Motion**).
+
+## Motion
+
+Tokens defined in `src/tokens/motion.css`:
+
+- `--plt-motion-duration-fast` (`150ms`), `--plt-motion-duration-normal` (`250ms`), `--plt-motion-duration-attention` (`800ms`)
+- `--plt-motion-ease-standard` (`ease`), `--plt-motion-ease-attention` (`cubic-bezier(0.36, 0.07, 0.19, 0.97)`)
+- `--plt-motion-attention-distance` (`0.375rem`), `--plt-motion-attention-angle` (`2deg`)
+
+Attention utilities defined in `src/utilities.css`:
+
+- `.plt-animate-attention` — horizontal multi-oscillation nudge (`@keyframes plt-attention-x`)
+- `.plt-animate-attention--tilt` — subtle rotational nudge (`@keyframes plt-attention-tilt`)
+
+Both utilities run only under `@media (prefers-reduced-motion: no-preference)` and explicitly resolve to `animation: none;` under `@media (prefers-reduced-motion: reduce)`. Applications toggle the class when an attention burst is desired; no external animation library (`csshake`, `animate.css`) is permitted.
 
 ## Swatch
 
-Optional: `color` (CSS colour for `background-color`), `image_url`, `image_alt`, `label` (accessible name), `size` (`sm` | `md`, default `md`).
+Optional: `color` (CSS colour for `background-color`), `image_url`, `image_width`, `image_height`, `image_alt`, `label` (accessible name), `size` (`sm` | `md` | `default`, omitted defaults to `1.25rem`), `shape` (`square` | `round`, default `square`), `unavailable` (boolean), `class` (extra CSS classes).
 
-Colour or image presentation only. Availability and variant selection stay outside (OptionPicker / VariantPicker). Anatomy: `.plt-swatch` (`.plt-swatch--sm` when `size` is `sm`). Static Liquid renderer/adapter also accepts optional `shape` (`circle` | `square`, omitted uses the selector radius token), `image_width` and `image_height` (positive intrinsic dimensions), and paired numeric `image_focal_x` / `image_focal_y` (percentage coordinates, clamped to 0–100). A missing coordinate keeps the default image position. These presentation parameters do not change the interactive VariantPicker data contract. Other renderers can use the shared shape modifiers.
+Colour or image presentation only. Availability and variant selection stay outside (`OptionPicker` / `VariantPicker`). Anatomy: `.plt-swatch` (`1.25rem`, `--plt-radius-selector`), `.plt-swatch--sm` (`1rem`), `.plt-swatch--md` (`2rem`), `.plt-swatch--circle` (`border-radius: 50%`), `.plt-swatch--round` (`border-radius: 9999px`), `.plt-swatch--square` (`border-radius: 0`), `.plt-swatch--unavailable` (dashed border + accessible diagonal strike via `linear-gradient` using `--plt-color-base-content`, without opacity dimming). Optional `.plt-swatch-control` provides interactive hover/selection/focus-visible ring styling using `--plt-color-primary` and respects `prefers-reduced-motion`. Static Liquid renderer/adapter accepts `size` (`sm` | `md`, omitted is the default size), `shape` (`circle` | `round` | `square`, omitted uses the selector radius token), `unavailable`, extra `class`, `image_width` and `image_height` (positive intrinsic dimensions; fallback 16/20/32 by size), and paired numeric `image_focal_x` / `image_focal_y` (percentage coordinates, clamped to 0–100). A missing coordinate keeps the default image position. These presentation parameters do not change the interactive VariantPicker data contract. Other renderers can use the shared shape modifiers.
 
 ## OptionPicker
 
@@ -358,11 +373,19 @@ Optional: `image_url`, `image_alt`, `description`, `meta` (city/region line).
 
 Locations index media-card — not `CollectionCard`. Anatomy: `d-card` + `.plt-media-card` + `.plt-location-card`.
 
+## Headline scale
+
+Five display classes on the fluid type scale, smallest to largest: `.theme-headline-sm` (`--plt-text-heading`), `.theme-headline-lg` (`--plt-text-display`), `.theme-headline-xl` (`--plt-text-display-xl`), `.theme-headline-2xl` (`--plt-text-display-2xl`) and `.theme-headline-3xl` (`--plt-text-display-3xl`). All share the display font, weight, tracking and transform; only the size changes.
+
+Shopify `heading_size` mapping: `h2` → `sm`, `h1` → `lg`, `h0` → `xl`, `hxl` → `2xl`, `hxxl` → `3xl`. The class sets the size only; the consumer keeps choosing the heading tag.
+
 ## Carousel
 
 Optional: `heading`, `prev_label` (default Previous), `next_label` (default Next).
 
 Visual shell only: `.plt-carousel` with a snap track (default slot / Liquid `slides` HTML) and presentational prev/next `d-btn d-btn-square` buttons (no click handlers). Scroll behaviour stays in the app.
+
+Modifier `.plt-carousel--grid-lg` (mobile-only carousel): below `64rem` the track scrolls and snaps as above; from `64rem` it becomes a grid of `--plt-carousel-columns` columns (default 3) and `.plt-carousel__nav` hides. Set `--plt-carousel-columns` on the root or the track. The consumer sizes the slides below `64rem` (for example a peek width) and resets that width from `64rem`.
 
 ## TrustBar
 
@@ -404,19 +427,17 @@ The renderer does not interpret inventory quantities or Shopify `quantityAvailab
 
 Required: `items` — array of `{ depth, slug, text }` (heading outline). Depths `2` and `3` are rendered; other depths are ignored.
 
-Optional: `label` (defaults to `"On this page"`).
+Optional: `label` (defaults to `"On this page"`), `aria_label` (Liquid, defaults to `"Page outline and sections"`), `content` (Liquid: trusted pre-rendered HTML for secondary navigation).
 
-A default slot may inject secondary navigation (for example a `NavTree`) below the outline. When both outline roots and the slot are present, the renderer separates them with a border using `--plt-border-color` and gap `--plt-docs-outline-section-gap`.
+A default slot (Astro) or `content` parameter (Liquid) may inject secondary navigation (for example a `NavTree`) below the outline. When both outline roots and the secondary navigation are present, the renderer separates them with a border using `--plt-border-color` and gap `--plt-docs-outline-section-gap`.
 
 IntersectionObserver / scroll-spy, filesystem, and product-label i18n stay outside the contract.
 
-Astro-only until a Liquid consumer exists.
-
 ## NavTree
 
-Required: `groups` — array of `{ label, items: [{ title, href, current? }], children? }` where `children` repeats the same group shape one level deep.
+Required: `groups` — array of `{ label, items: [{ title | label, href | url, current? }], children? }` where `children` repeats the same group shape one level deep.
 
-Optional: `currentPath` — when set, the renderer marks an item current by comparing normalized paths if `current` is not already provided on the item.
+Optional: `currentPath` / `current_path` — when set, the renderer marks an item current by comparing normalized paths (trailing slashes stripped) if `current` is not already provided on the item; `aria_label` (Liquid, defaults to `"Navigation"`).
 
 The current item gets the `.plt-text-highlight` primitive (background +
 color only, from `--plt-color-highlight`/`--plt-color-highlight-content`)
@@ -426,11 +447,10 @@ plt-docs' domain rail) should reuse the same class for consistency.
 
 Tree construction, content manifests, and sync stay outside the contract.
 
-Astro-only until a Liquid consumer exists.
-
 ## EditorialShell
 
-No required data props. Named slots: `aside`, `main`, `rail` (optional). Optional props `asideId`, `asideToggleLabel`, `asideCloseLabel` customize the mobile drawer trigger (English defaults).
+Astro slots: `aside`, `main`, `rail` (optional), with props `mainId`, `showAside`, `showRail`, `asideId`, `asideToggleLabel`, `asideCloseLabel`, `railAriaLabel`.
+Liquid params: `main` (required trusted HTML), optional `aside` / `rail` (trusted HTML), `main_id`, `main_tag` (`main` default, or `div` allowlisted for sections nested inside an existing `<main>` landmark), `aside_id`, `aside_toggle_label`, `aside_close_label`, `aside_aria_label`, `rail_aria_label`.
 
 - Without `rail`: two columns when `aside` is present (aside + main from the large breakpoint).
 - With `rail`: two columns from the medium breakpoint (main + rail); three columns from the large breakpoint when `aside` is also present.
@@ -439,11 +459,17 @@ No required data props. Named slots: `aside`, `main`, `rail` (optional). Optiona
 
 Document chrome (html/head/header/footer), source sync, and section tabs stay in the application.
 
-Astro-only until a Liquid consumer exists.
+## ComparisonTable
+
+Required: `columns` — array of `{ label, url?, meta? }`; `rows` — array of `{ label, values: string[] }`.
+
+Optional: `heading`, `note`, `row_heading` / `rowHeading` (default `"Specification"`), `empty_value` / `emptyValue` (default `"—"`), `footer` (trusted pre-sanitized HTML or Astro `footer`/default slot), `aria_label` / `ariaLabel` (fallback accessible label when `heading` is omitted).
+
+Anatomy: `.plt-comparison-table` wrapping `table.d-table.plt-comparison-table__table` with `th[scope="col"]`, `th[scope="row"]`, and `td[data-label]`. Below `48rem`, `thead` is visually hidden accessibly (`clip-path: inset(50%)`), rows stack as bordered cards, `th[scope="row"]` acts as the card heading, and each `td` renders a 2-column grid with `td::before { content: attr(data-label); }`. Styled exclusively with `--plt-*` tokens.
 
 ## Syncable Liquid adapters
 
-`packages/web-components/adapters/liquid/plt-*.liquid` are what a Shopify theme copies with `npm run sync:plt`. Interactive components have hand-written adapters (see that folder's README). The static renderers below also ship as syncable, self-contained snippets generated from `renderers/liquid/*.liquid` by `npm run build:adapters` (`check:adapters` fails when stale): each has a `{% doc %}` block, uses no `{% render %}` / `{% include %}` of other snippets and no filter expressions in render arguments, takes normalized inputs, and escapes text (`body`, `content`, `icon`, `newsletter` and `legal` are trusted HTML supplied by the theme).
+`packages/web-components/adapters/liquid/plt-*.liquid` are what a Shopify theme copies with `npm run sync:plt`. Interactive components have hand-written adapters (see that folder's README). The static renderers below also ship as syncable, self-contained snippets generated from `renderers/liquid/*.liquid` by `npm run build:adapters` (`check:adapters` fails when stale): each has a `{% doc %}` block, uses no `{% render %}` / `{% include %}` of other snippets and no filter expressions in render arguments, takes normalized inputs, and escapes text (`body`, `content`, `description_html`, `main`, `aside`, `rail`, `footer`, `icon`, `newsletter` and `legal` are trusted HTML supplied by the theme).
 
 | Contract | Snippet |
 | --- | --- |
@@ -458,6 +484,12 @@ Astro-only until a Liquid consumer exists.
 | LocationCard | `plt-location-card` |
 | Newsletter | `plt-newsletter` |
 | Footer | `plt-footer` |
+| SearchField | `plt-search-field` |
+| SectionHeader | `plt-section-header` |
+| EditorialShell | `plt-editorial-shell` |
+| NavTree | `plt-nav-tree` |
+| PageOutline | `plt-page-outline` |
+| ComparisonTable | `plt-comparison-table` |
 
 Interactive adapters added for the Liquid theme: `plt-product-gallery` (normalized `media`; slides, thumbnails, optional zoom/lightbox, no-JS link list), `plt-quick-view` (trigger link to the product page + dialog body passed as `content`), `plt-cart-line` (normalized `line`, no-JS form posting to `/cart/change`) and `plt-predictive-search`.
 
