@@ -988,6 +988,16 @@ plt-quick-view dialog::backdrop {
 }
 .plt-carousel__track > * { scroll-snap-align: start; flex: 0 0 auto; }
 .plt-carousel__nav { display: flex; gap: 0.5rem; }
+/* Mobile-only carousel: from 64rem the track is a static grid and the controls hide. */
+@media (min-width: 64rem) {
+  .plt-carousel--grid-lg .plt-carousel__track {
+    display: grid;
+    grid-template-columns: repeat(var(--plt-carousel-columns, 3), minmax(0, 1fr));
+    overflow-x: visible;
+    scroll-snap-type: none;
+  }
+  .plt-carousel--grid-lg .plt-carousel__nav { display: none; }
+}
 
 .plt-trust-bar { display: grid; gap: 1rem; }
 .plt-trust-bar__list {
