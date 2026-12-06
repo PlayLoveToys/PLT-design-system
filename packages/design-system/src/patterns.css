@@ -1096,7 +1096,7 @@ plt-quick-view dialog::backdrop {
   font-weight: var(--plt-label-weight, 600);
   letter-spacing: var(--plt-label-tracking);
   text-transform: var(--plt-label-transform, uppercase);
-  color: color-mix(in oklab, var(--plt-color-base-content) 70%, transparent);
+  color: var(--plt-color-meta);
 }
 .plt-docs-toc__tree {
   list-style: none;
@@ -1151,7 +1151,7 @@ plt-quick-view dialog::backdrop {
 .plt-docs-toc__children a {
   display: block;
   padding: 0.25rem 0.5rem 0.25rem 0.75rem;
-  color: color-mix(in oklab, var(--plt-color-base-content) 70%, transparent);
+  color: var(--plt-color-meta);
 }
 .plt-docs-toc__section {
   margin-top: var(--plt-docs-outline-section-gap);
@@ -1190,7 +1190,7 @@ plt-quick-view dialog::backdrop {
   border-radius: var(--plt-radius-field);
   border: var(--plt-border-width) solid transparent;
   text-decoration: none;
-  color: color-mix(in oklab, var(--plt-color-base-content) 70%, transparent);
+  color: var(--plt-color-meta);
   box-shadow: none;
 }
 .plt-docs-nav-tree__menu a:hover {
