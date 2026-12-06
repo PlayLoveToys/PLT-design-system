@@ -43,6 +43,22 @@ export const STATIC_ADAPTERS = {
     summary: "RichText wrapper. `body` is pre-sanitized HTML from the theme and is not escaped.",
     params: ["body|string|Trusted, pre-sanitized HTML"],
   },
+  "plt-market-selector": {
+    renderer: "market-selector",
+    summary: "MarketSelector. Each control accepts either links or trusted pre-rendered list items.",
+    params: [
+      "[countries]|object[]|[{ label, url, current? }]",
+      "[languages]|object[]|[{ label, url, current? }]",
+      "[country_options]|string|Trusted HTML list items for the country menu",
+      "[language_options]|string|Trusted HTML list items for the language menu",
+      "[current_country_label]|string|Visible current country",
+      "[current_language_label]|string|Visible current language",
+      "[country_aria_label]|string|Accessible country selector label",
+      "[language_aria_label]|string|Accessible language selector label",
+      "[placement]|string|top-start for a footer; defaults to bottom-end",
+      "[group_name]|string|Unique native details group name",
+    ],
+  },
   "plt-trust-bar": {
     renderer: "trust-bar",
     summary: "TrustBar: a row of reassurance items. `icon` is pre-sanitized HTML.",

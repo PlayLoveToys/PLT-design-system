@@ -16,6 +16,7 @@ const samples: Record<string, Record<string, unknown>> = {
   "plt-swatch": { color: "#ff0066", label: "Pink", size: "sm" },
   "plt-buy-bar": { content: '<button class="d-btn">Add</button>', visible: true },
   "plt-prose": { body: "<p>Hello <strong>world</strong></p>" },
+  "plt-market-selector": { countries: [{ label: "Canada", url: "/en-ca", current: true }], languages: [{ label: "English", url: "/en-ca", current: true }] },
   "plt-trust-bar": { heading: "Why us", items: [{ icon: "<svg></svg>", label: "Free shipping", body: "Over $50" }, { label: "Discreet" }] },
   "plt-link-grid": { heading: "Help", columns: [{ title: "Shop", links: [{ label: "All", url: "/collections/all" }] }] },
   "plt-chip-pills": { items: [{ label: "New", url: "/new", current: true }, { label: "Sale", url: "/sale" }] },
@@ -25,10 +26,10 @@ const samples: Record<string, Record<string, unknown>> = {
 };
 
 describe("static Liquid adapters (DS#23)", () => {
-  it("covers the 11 static renderers", () => {
+  it("covers the static renderers", () => {
     expect(names.sort()).toEqual([
       "plt-article-card", "plt-buy-bar", "plt-chip-pills", "plt-collection-card", "plt-footer", "plt-link-grid",
-      "plt-location-card", "plt-newsletter", "plt-prose", "plt-swatch", "plt-trust-bar",
+      "plt-location-card", "plt-market-selector", "plt-newsletter", "plt-prose", "plt-swatch", "plt-trust-bar",
     ]);
   });
 
