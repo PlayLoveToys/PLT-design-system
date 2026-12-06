@@ -1,0 +1,99 @@
+---
+export interface ComparisonColumn {
+  label: string;
+  url?: string;
+  meta?: string;
+}
+
+export interface ComparisonRow {
+  label: string;
+  values: Array<string | undefined | null>;
+}
+
+interface Props {
+  columns: ComparisonColumn[];
+  rows: ComparisonRow[];
+  heading?: string;
+  note?: string;
+  rowHeading?: string;
+  emptyValue?: string;
+  footer?: string;
+  ariaLabel?: string;
+}
+
+const {
+  columns,
+  rows,
+  heading,
+  note,
+  rowHeading = "Specification",
+  emptyValue = "—",
+  footer,
+  ariaLabel,
+} = Astro.props;
+
+const hasFooterSlot = Astro.slots.has("footer") || Astro.slots.has("default");
+---
+
+<section class="plt-comparison-table" aria-label={heading ?? ariaLabel}>
+  {
+    (heading || note) && (
+      <header class="plt-comparison-table__header">
+        {heading && <h2 class="theme-headline-sm">{heading}</h2>}
+        {note && <p class="plt-comparison-table__note">{note}</p>}
+      </header>
+    )
+  }
+  <div class="plt-comparison-table__scroll">
+    <table class="d-table plt-comparison-table__table">
+      <thead>
+        <tr>
+          <th scope="col">{rowHeading}</th>
+          {
+            columns.map((col) => (
+              <th scope="col">
+                {col.url ? <a href={col.url}>{col.label}</a> : col.label}
+                {col.meta && <span class="plt-comparison-table__col-meta">{col.meta}</span>}
+              </th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              {
+                columns.map((col, idx) => {
+                  const cellValue = row.values[idx];
+                  return (
+                    <td data-label={col.label}>
+                      {cellValue !== undefined && cellValue !== null && cellValue !== ""
+                        ? cellValue
+                        : emptyValue}
+                    </td>
+                  );
+                })
+              }
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {
+    (hasFooterSlot || footer) && (
+      <footer class="plt-comparison-table__footer">
+        {hasFooterSlot ? (
+          <>
+            <slot name="footer" />
+            <slot />
+          </>
+        ) : (
+          <Fragment set:html={footer} />
+        )}
+      </footer>
+    )
+  }
+</section>

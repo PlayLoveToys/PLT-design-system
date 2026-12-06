@@ -8,7 +8,6 @@
 
   @param {filter[]} filters - collection.filters
   @param {string} [action] - Form action (default: current page)
-  @param {string} [all_label] - Label of the "any" option (default: All)
   @param {string} [apply_label]
   @param {string} [orientation] - horizontal (default) or vertical
   @param {boolean} [collapsible] - Wrap each filter in a collapsible <details> group
@@ -23,7 +22,6 @@
   @param {string} [script_url] - Bundle URL; 'none' skips the tag
 {% enddoc %}
 {%- liquid
-  assign any_label = all_label | default: 'All'
   assign apply_text = apply_label | default: 'Apply'
   assign filter_orientation = orientation | default: 'horizontal'
   assign is_collapsible = collapsible | default: false
