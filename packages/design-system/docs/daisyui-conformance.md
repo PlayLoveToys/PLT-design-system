@@ -37,7 +37,9 @@ Supported baseline: daisyUI `>=5.7.8 <6` with Tailwind CSS `>=4 <5`.
 | Swatch | `.plt-swatch` colour/image chip |
 | Docs nav tree | `d-menu` inside `plt-docs-nav-tree` |
 | Docs page outline | `plt-docs-toc` with native `details` / chevron (`plt-docs-toc__*`); no daisyUI TOC part |
-| Editorial docs shell | `plt-editorial-shell` grid + sticky columns; app owns document header/footer |
+| Editorial docs shell | `d-drawer` + `plt-editorial-shell` grid + sticky columns; app owns document header/footer |
+| Comparison table | `d-table` inside `.plt-comparison-table` (responsive mobile card stack below `48rem`) |
+| Editorial index navigation | `.plt-jump-nav`, `.plt-locale-tabs`, `.plt-compact-list`, `.plt-media-row-card` |
 
 Current daisyUI 5 form controls are bordered by default. Removed modifiers such as `d-input-bordered`, `d-select-bordered`, `d-textarea-bordered`, and the old `d-card-bordered` spelling must not be used.
 

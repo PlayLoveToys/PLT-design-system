@@ -1,4 +1,12 @@
 :root {
   --plt-marquee-speed: 22s;
   --plt-marquee-direction: normal;
+
+  --plt-motion-duration-fast: 150ms;
+  --plt-motion-duration-normal: 250ms;
+  --plt-motion-duration-attention: 800ms;
+  --plt-motion-ease-standard: ease;
+  --plt-motion-ease-attention: cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  --plt-motion-attention-distance: 0.375rem;
+  --plt-motion-attention-angle: 2deg;
 }

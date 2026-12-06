@@ -1,0 +1,50 @@
+{% comment %} PLT ComparisonTable renderer (extends daisyUI d-table). Normalized text/URLs are escaped; `footer` is trusted HTML. {% endcomment %}
+{%- liquid
+  assign fallback_empty = empty_value | default: '—'
+  assign corner_heading = row_heading | default: 'Specification'
+-%}
+<section class="plt-comparison-table"{% if heading != blank %} aria-label="{{ heading | escape }}"{% elsif aria_label != blank %} aria-label="{{ aria_label | escape }}"{% endif %}>
+  {% if heading != blank or note != blank %}
+    <header class="plt-comparison-table__header">
+      {% if heading != blank %}<h2 class="theme-headline-sm">{{ heading | escape }}</h2>{% endif %}
+      {% if note != blank %}<p class="plt-comparison-table__note">{{ note | escape }}</p>{% endif %}
+    </header>
+  {% endif %}
+  <div class="plt-comparison-table__scroll">
+    <table class="d-table plt-comparison-table__table">
+      <thead>
+        <tr>
+          <th scope="col">{{ corner_heading | escape }}</th>
+          {% for col in columns %}
+            <th scope="col">
+              {% if col.url != blank %}
+                <a href="{{ col.url | escape }}">{{ col.label | escape }}</a>
+              {% else %}
+                {{ col.label | escape }}
+              {% endif %}
+              {% if col.meta != blank %}
+                <span class="plt-comparison-table__col-meta">{{ col.meta | escape }}</span>
+              {% endif %}
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row">{{ row.label | escape }}</th>
+            {% for col in columns %}
+              {%- assign cell_val = row.values[forloop.index0] -%}
+              <td data-label="{{ col.label | escape }}">
+                {%- if cell_val != blank or cell_val == false -%}{{ cell_val | escape }}{%- else -%}{{ fallback_empty | escape }}{%- endif -%}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if footer != blank %}
+    <footer class="plt-comparison-table__footer">{{ footer }}</footer>
+  {% endif %}
+</section>
