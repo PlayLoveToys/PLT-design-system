@@ -371,11 +371,19 @@ Optional: `image_url`, `image_alt`, `description`, `meta` (city/region line).
 
 Locations index media-card — not `CollectionCard`. Anatomy: `d-card` + `.plt-media-card` + `.plt-location-card`.
 
+## Headline scale
+
+Five display classes on the fluid type scale, smallest to largest: `.theme-headline-sm` (`--plt-text-heading`), `.theme-headline-lg` (`--plt-text-display`), `.theme-headline-xl` (`--plt-text-display-xl`), `.theme-headline-2xl` (`--plt-text-display-2xl`) and `.theme-headline-3xl` (`--plt-text-display-3xl`). All share the display font, weight, tracking and transform; only the size changes.
+
+Shopify `heading_size` mapping: `h2` → `sm`, `h1` → `lg`, `h0` → `xl`, `hxl` → `2xl`, `hxxl` → `3xl`. The class sets the size only; the consumer keeps choosing the heading tag.
+
 ## Carousel
 
 Optional: `heading`, `prev_label` (default Previous), `next_label` (default Next).
 
 Visual shell only: `.plt-carousel` with a snap track (default slot / Liquid `slides` HTML) and presentational prev/next `d-btn d-btn-square` buttons (no click handlers). Scroll behaviour stays in the app.
+
+Modifier `.plt-carousel--grid-lg` (mobile-only carousel): below `64rem` the track scrolls and snaps as above; from `64rem` it becomes a grid of `--plt-carousel-columns` columns (default 3) and `.plt-carousel__nav` hides. Set `--plt-carousel-columns` on the root or the track. The consumer sizes the slides below `64rem` (for example a peek width) and resets that width from `64rem`.
 
 ## TrustBar
 
