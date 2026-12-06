@@ -111,7 +111,7 @@ Required: `site_name`, `links` — array of `{ label, url, current?, columns? }`
 
 Optional: `logo_url`, `logo_alt`, `home_url`.
 
-Interactive slots (search, cart) stay outside the contract; platforms inject them via named slots (`actions`, `mobile-actions`). Behaviour is bundled: the component root is wrapped in `<plt-navbar>` (`@playlovetoys/web-components`, Lit), which drives `data-plt-navbar-toggle` / `aria-expanded` / `aria-controls` / `data-open` for the mobile menu (click to open/close, Escape closes and returns focus, click-outside closes) and the mega menu (below). No platform JS required. Emits `plt:navbar-toggle` (`{ open }`) and `plt:megamenu-toggle` (`{ id, open }`).
+Interactive slots (search, cart) stay outside the contract; platforms inject them via named slots (`actions`, `mobile-actions`). Platform icon links and menu/search summaries can opt into `.plt-navbar__icon-action`: its icon box is 20×20px and its action box is 44×44px at widths up to 989px, without replacing native controls or changing desktop icon geometry. The class uses `--plt-navbar-icon-color` (default `--plt-color-base-content`) for both SVGs drawn with `currentColor` and their parent action; consumers set that variable on the header for merchant-defined light/dark surfaces. Platform-specific layering overrides may be needed until legacy header styles are retired. Behaviour is bundled: the component root is wrapped in `<plt-navbar>` (`@playlovetoys/web-components`, Lit), which drives `data-plt-navbar-toggle` / `aria-expanded` / `aria-controls` / `data-open` for the mobile menu (click to open/close, Escape closes and returns focus, click-outside closes) and the mega menu (below). No platform JS required. Emits `plt:navbar-toggle` (`{ open }`) and `plt:megamenu-toggle` (`{ id, open }`).
 
 Opt-in capabilities of `<plt-navbar>`, switched on by an attribute or by the markup that carries it; a frontend that uses none of them behaves as before. They serve frontends that keep their own navbar markup (a Shopify theme with featured cards, say) and want the shared behaviour:
 
@@ -264,7 +264,7 @@ Both utilities run only under `@media (prefers-reduced-motion: no-preference)` a
 
 Optional: `color` (CSS colour for `background-color`), `image_url`, `image_width`, `image_height`, `image_alt`, `label` (accessible name), `size` (`sm` | `md` | `default`, omitted defaults to `1.25rem`), `shape` (`square` | `round`, default `square`), `unavailable` (boolean), `class` (extra CSS classes).
 
-Colour or image presentation only. Variant selection stays outside (`OptionPicker` / `VariantPicker`). Anatomy: `.plt-swatch` (`1.25rem`, `--plt-radius-selector`), `.plt-swatch--sm` (`1rem`), `.plt-swatch--md` (`2rem`), `.plt-swatch--round` (`border-radius: 9999px`), `.plt-swatch--unavailable` (dashed border + accessible diagonal strike via `linear-gradient` using `--plt-color-base-content`, without opacity dimming). Optional `.plt-swatch-control` provides interactive hover/selection/focus-visible ring styling using `--plt-color-primary` and respects `prefers-reduced-motion`.
+Colour or image presentation only. Availability and variant selection stay outside (`OptionPicker` / `VariantPicker`). Anatomy: `.plt-swatch` (`1.25rem`, `--plt-radius-selector`), `.plt-swatch--sm` (`1rem`), `.plt-swatch--md` (`2rem`), `.plt-swatch--circle` (`border-radius: 50%`), `.plt-swatch--round` (`border-radius: 9999px`), `.plt-swatch--square` (`border-radius: 0`), `.plt-swatch--unavailable` (dashed border + accessible diagonal strike via `linear-gradient` using `--plt-color-base-content`, without opacity dimming). Optional `.plt-swatch-control` provides interactive hover/selection/focus-visible ring styling using `--plt-color-primary` and respects `prefers-reduced-motion`. Static Liquid renderer/adapter accepts `size` (`sm` | `md`, omitted is the default size), `shape` (`circle` | `round` | `square`, omitted uses the selector radius token), `unavailable`, extra `class`, `image_width` and `image_height` (positive intrinsic dimensions; fallback 16/20/32 by size), and paired numeric `image_focal_x` / `image_focal_y` (percentage coordinates, clamped to 0–100). A missing coordinate keeps the default image position. These presentation parameters do not change the interactive VariantPicker data contract. Other renderers can use the shared shape modifiers.
 
 ## OptionPicker
 
@@ -500,3 +500,27 @@ No storefront (Liquid, Astro, Hydrogen) may define its own theme tokens
 `themes/*.css` file) and the shared primitives/typography from this package.
 Shopify-specific glue (section spacing, Alpine `x-cloak`, cart dialog chrome)
 may stay in the application. See `docs/storefront-visual-parity.md`.
+
+
+## BlogArticlesGrid
+
+A blog article listing container uses .plt-blog-articles-grid and
+.plt-blog-articles-grid__item on each card wrapper. Set data-layout to grid or
+masonry.
+
+Optional responsive column hints use CSS custom properties:
+--plt-blog-articles-grid-columns-mobile,
+--plt-blog-articles-grid-columns-tablet,
+--plt-blog-articles-grid-columns-desktop, and
+--plt-blog-articles-grid-columns-wide (integer values from 1 to 4). The
+consumer owns the merchant-facing settings and supplies these values. Grid gaps
+use the theme's mobile/desktop grid spacing variables, with PLT section spacing
+as fallback.
+
+grid uses CSS Grid. masonry uses CSS multi-column flow with break-inside
+protection so cards of different heights pack vertically into columns without
+span classes or JavaScript. Source and keyboard order remain the document order.
+
+## Gradient surface (`playlovetoys` theme)
+
+Class hooks for chrome that wears the signature gradient. `.plt-gradient-surface` goes on a navbar or footer: links, headings, labels, ghost/outline buttons and focus rings turn white, `d-btn-primary` turns white with primary ink, and fields stay white. `.plt-surface-reset` goes on a panel that opens from it (dropdown, mega menu, drawer, dialog) to restore the light surface. `--plt-gradient-surface` holds the gradient. Other themes do not define these hooks.

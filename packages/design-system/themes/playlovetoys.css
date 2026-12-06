@@ -231,3 +231,73 @@ a {
 .d-badge-outline {
   border-radius: 9999px;
 }
+
+/* Gradient surface: the signature gradient as chrome (navbar, footer). Add
+ * .plt-gradient-surface to the bar or footer; the components inside invert to
+ * white ink. It ends on the deeper pink so white text keeps 4.5:1 across the
+ * whole sweep. Panels that open from it (menus, dialogs) take .plt-surface-reset
+ * to go back to the light surface. */
+:root {
+  --plt-gradient-surface: linear-gradient(115deg, #231f20 0%, #533278 50%, #d62a54 100%);
+}
+
+.plt-gradient-surface,
+.plt-gradient-surface.plt-navbar,
+.plt-gradient-surface.plt-footer {
+  --color-base-content: #ffffff;
+  --plt-color-meta: #ffffff;
+  --plt-navbar-icon-color: #ffffff;
+  --plt-border-color: rgb(255 255 255 / 0.35);
+  background: var(--plt-gradient-surface);
+  border-color: var(--plt-border-color);
+  color: #ffffff;
+}
+
+.plt-gradient-surface :is(h1, h2, h3, h4, a, .d-link, .d-label, .theme-meta, .d-menu, .d-btn-ghost, .d-btn-link) {
+  color: #ffffff;
+}
+
+.plt-gradient-surface .d-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.plt-gradient-surface .d-btn-outline {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.plt-gradient-surface :is(.d-btn-outline, .d-btn-ghost):hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+/* The pink action would sink into the pink end: it turns white with purple ink. */
+.plt-gradient-surface .d-btn-primary {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--plt-color-primary);
+}
+
+.plt-gradient-surface :is(.d-input, .d-select, .d-textarea) {
+  color: var(--plt-color-neutral);
+}
+
+.plt-gradient-surface :focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.plt-gradient-surface .plt-surface-reset {
+  --color-base-content: var(--plt-color-base-content);
+  --plt-color-meta: color-mix(in oklab, var(--plt-color-base-content) 85%, transparent);
+  --plt-border-color: #e4e4e9;
+  background: var(--plt-color-base-100);
+  color: var(--plt-color-base-content);
+}
+
+.plt-gradient-surface .plt-surface-reset :is(h1, h2, h3, h4, a, .d-link, .d-label, .theme-meta, .d-menu, .d-btn-ghost, .d-btn-link, .d-btn-outline) {
+  color: var(--plt-color-neutral);
+}
+
+.plt-gradient-surface .plt-surface-reset :focus-visible {
+  outline-color: var(--plt-color-accent);
+}

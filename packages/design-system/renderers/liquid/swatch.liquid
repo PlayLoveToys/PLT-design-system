@@ -1,5 +1,5 @@
 {% comment %}
-  PLT Swatch. Optional color, image_url, image_width, image_height, image_alt, label, size (sm|md|default), shape (square|round), unavailable (boolean), class.
+  PLT Swatch. Optional color, image_url, image_width, image_height, image_alt, label, size (sm|md|default), shape (circle|round|square; omitted keeps the selector radius), unavailable (boolean), class, image_focal_x/y.
 {% endcomment %}
 {%- liquid
   assign swatch_class = 'plt-swatch'
@@ -11,8 +11,12 @@
     assign swatch_class = swatch_class | append: ' plt-swatch--md'
     assign default_dim = 32
   endif
-  if shape == 'round'
+  if shape == 'circle'
+    assign swatch_class = swatch_class | append: ' plt-swatch--circle'
+  elsif shape == 'round'
     assign swatch_class = swatch_class | append: ' plt-swatch--round'
+  elsif shape == 'square'
+    assign swatch_class = swatch_class | append: ' plt-swatch--square'
   endif
   if unavailable
     assign swatch_class = swatch_class | append: ' plt-swatch--unavailable'
@@ -30,6 +34,10 @@
   if numeric_height > 0
     assign resolved_height = numeric_height
   endif
+  if image_focal_x != blank and image_focal_y != blank
+    assign focal_x = image_focal_x | plus: 0 | at_least: 0 | at_most: 100
+    assign focal_y = image_focal_y | plus: 0 | at_least: 0 | at_most: 100
+  endif
 -%}
 <span
   class="{{ swatch_class | escape }}"
@@ -37,6 +45,6 @@
   {% if label != blank %}role="img" aria-label="{{ label | escape }}"{% endif %}
 >
   {% if image_url != blank %}
-    <img src="{{ image_url | escape }}" width="{{ resolved_width | escape }}" height="{{ resolved_height | escape }}" alt="{{ image_alt | default: label | escape }}">
+    <img src="{{ image_url | escape }}" width="{{ resolved_width | escape }}" height="{{ resolved_height | escape }}" alt="{{ image_alt | default: label | escape }}"{% if image_focal_x != blank and image_focal_y != blank %} style="object-position: {{ focal_x }}% {{ focal_y }}%;"{% endif %}>
   {% endif %}
 </span>

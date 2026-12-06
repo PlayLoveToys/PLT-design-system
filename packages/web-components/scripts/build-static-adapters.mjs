@@ -48,7 +48,7 @@ export const STATIC_ADAPTERS = {
   "plt-swatch": {
     renderer: "swatch",
     summary: "Swatch: a colour chip or a small image.",
-    params: ["[color]|string|CSS colour value", "[image_url]|string|Image URL", "[image_width]|number|Intrinsic width (fallback: 16 for sm, 20 for default, 32 for md)", "[image_height]|number|Intrinsic height (fallback: 16 for sm, 20 for default, 32 for md)", "[image_alt]|string|Image alt (default: label)", "[label]|string|Accessible name", "[size]|string|sm, md, or default (omitted)", "[shape]|string|square (default) or round", "[unavailable]|boolean|Marks swatch unavailable with accessible diagonal strike", "[class]|string|Optional extra CSS classes"],
+    params: ["[color]|string|CSS colour value", "[image_url]|string|Image URL", "[image_width]|number|Intrinsic width (fallback: 16 for sm, 20 for default, 32 for md)", "[image_height]|number|Intrinsic height (fallback: 16 for sm, 20 for default, 32 for md)", "[image_alt]|string|Image alt (default: label)", "[label]|string|Accessible name", "[size]|string|sm, md, or default (omitted)", "[shape]|string|circle, round or square; omit to retain the theme selector radius", "[unavailable]|boolean|Marks swatch unavailable with accessible diagonal strike", "[class]|string|Optional extra CSS classes", "[image_focal_x]|number|Normalized horizontal focal point percentage (0–100)", "[image_focal_y]|number|Normalized vertical focal point percentage (0–100)"],
   },
   "plt-buy-bar": {
     renderer: "sticky-add-to-cart",

@@ -57,8 +57,14 @@
 
 .plt-media-card__body { gap: 0.75rem; padding: 0.875rem; }
 .plt-media-card__title { margin: 0; color: var(--plt-color-primary); }
+/* daisyUI sets `.d-card-body p { flex-grow: 1 }`; meta and description must keep
+ * their content height so a card stretched by its grid row keeps the actions at the
+ * bottom (via `margin-top: auto`) instead of opening gaps between text lines. The
+ * doubled class outranks daisyUI's `.d-card-body p` (0-1-1). */
 .plt-media-card__meta,
 .plt-media-card__description { margin: 0; }
+.plt-media-card__body > .plt-media-card__meta,
+.plt-media-card__body > .plt-media-card__description { flex-grow: 0; }
 
 .plt-media-card__actions {
   display: flex;
@@ -356,6 +362,22 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+/* Platform-injected navbar actions: preserve native link/summary behaviour.
+   Consumers may supply --plt-navbar-icon-color for a merchant-defined surface. */
+.plt-navbar__icon-action {
+  color: var(--plt-navbar-icon-color, var(--plt-color-base-content));
+}
+@media (max-width: 989px) {
+  .plt-navbar__icon-action {
+    width: 44px;
+    height: 44px;
+  }
+  .plt-navbar__icon-action svg.icon,
+  .plt-navbar__icon-action .svg-wrapper > svg {
+    width: 20px;
+    height: 20px;
+  }
 }
 .plt-navbar__mobile {
   display: none;
@@ -863,6 +885,8 @@ plt-quick-view dialog::backdrop {
 .plt-swatch--sm { width: 1rem; height: 1rem; }
 .plt-swatch--md { width: 2rem; height: 2rem; }
 .plt-swatch--round { border-radius: 9999px; }
+.plt-swatch--circle { border-radius: 50%; }
+.plt-swatch--square { border-radius: 0; }
 .plt-swatch--unavailable {
   position: relative;
   border-style: dashed;
