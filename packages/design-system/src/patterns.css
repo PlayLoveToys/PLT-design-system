@@ -559,7 +559,8 @@
 /* Cart line row. */
 .plt-cart-line {
   display: grid;
-  grid-template-columns: 4.5rem 1fr auto;
+  /* minmax(0, 1fr): a long title word must not push the price past the viewport. */
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
   gap: 0.75rem;
   align-items: start;
   padding-bottom: 1rem;
@@ -579,6 +580,7 @@
 .plt-cart-line__title {
   margin: 0;
   color: var(--plt-color-primary);
+  overflow-wrap: anywhere;
 }
 .plt-cart-line__meta {
   margin: 0.25rem 0 0;
@@ -614,7 +616,7 @@
   padding-left: 1.5rem;
   border-left: var(--plt-border-width) solid var(--plt-color-base-300);
 }
-.plt-cart-line-children .plt-cart-line { grid-template-columns: 3.5rem 1fr auto; }
+.plt-cart-line-children .plt-cart-line { grid-template-columns: 3.5rem minmax(0, 1fr) auto; }
 /* Free-shipping progress: message above a daisyUI progress bar. */
 .plt-free-shipping {
   display: grid;
