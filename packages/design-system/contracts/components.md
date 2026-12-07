@@ -234,6 +234,8 @@ Optional: `body` — HTML already sanitized by the consumer.
 
 Brand prose wrapper (`.plt-prose`). Not a CMS runtime: the consumer passes already-rendered HTML (or, in Astro, a default slot). Themes may override typography via tokens.
 
+Merchant content stays inside the column, with or without the Tailwind preflight: `img`, `video`, `iframe` and `svg` shrink to it, wide tables scroll inside it, and long words and URLs wrap. The first and last child have no browser margin; a leading heading keeps its own top margin.
+
 ## StickyAddToCart
 
 Optional: `visible` (boolean; sets `data-visible="true"` when true).

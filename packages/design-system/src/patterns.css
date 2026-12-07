@@ -943,8 +943,17 @@ plt-quick-view dialog::backdrop {
 .plt-faq .d-collapse-content { padding-inline: 0; }
 
 /* Shopify rich text (product descriptions, pages, articles, policies). */
-.plt-prose { max-width: var(--plt-measure-long); line-height: 1.7; }
+.plt-prose {
+  /* With overflow-wrap, long words and tables never widen a flex or grid parent. */
+  min-width: 0;
+  max-width: var(--plt-measure-long);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
 .plt-prose > * + * { margin-top: 1em; }
+/* Drops the browser margins where there is no preflight. :where() keeps the heading margin below. */
+.plt-prose > :where(:first-child) { margin-top: 0; }
+.plt-prose > :where(:last-child) { margin-bottom: 0; }
 .plt-prose h1,
 .plt-prose h2,
 .plt-prose h3,
@@ -962,7 +971,24 @@ plt-quick-view dialog::backdrop {
 }
 .plt-prose ul { list-style: disc; padding-left: 1.5rem; }
 .plt-prose ol { list-style: decimal; padding-left: 1.5rem; }
-.plt-prose img { height: auto; border: var(--plt-border-width) solid var(--plt-color-base-300); }
+.plt-prose img,
+.plt-prose video,
+.plt-prose iframe,
+.plt-prose svg {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.plt-prose img,
+.plt-prose video { height: auto; }
+.plt-prose img { border: var(--plt-border-width) solid var(--plt-color-base-300); }
+/* Wide tables scroll inside the column. */
+.plt-prose table {
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
 .plt-prose blockquote {
   padding-left: 1rem;
   border-left: var(--plt-border-width) solid var(--plt-color-secondary);
