@@ -1,0 +1,121 @@
+/* Section surfaces: data-plt-surface="base | muted | inverse | accent | info".
+ * The attribute repaints a section and redefines the palette inside it, both
+ * the --plt-color-* tokens and the --color-* copies daisyUI resolves on :root,
+ * so components follow without per-component overrides. Surfaces nest: a `base`
+ * panel inside `inverse` goes back to the page palette. Do not set the
+ * attribute on <html>: the --plt-root-* copies below live there. */
+:root {
+  /* Ground and ink of each surface. A theme overrides a pair when its own role
+     colours miss 4.5:1. */
+  --plt-surface-inverse: var(--plt-color-neutral);
+  --plt-surface-inverse-content: var(--plt-color-neutral-content);
+  --plt-surface-accent: var(--plt-color-accent);
+  --plt-surface-accent-content: var(--plt-color-accent-content);
+  --plt-surface-info: var(--plt-color-info);
+  --plt-surface-info-content: var(--plt-color-info-content);
+
+  /* Page palette, kept for base/muted surfaces nested in another one. */
+  --plt-root-base-100: var(--plt-color-base-100);
+  --plt-root-base-200: var(--plt-color-base-200);
+  --plt-root-base-300: var(--plt-color-base-300);
+  --plt-root-base-content: var(--plt-color-base-content);
+  --plt-root-primary: var(--plt-color-primary);
+  --plt-root-primary-content: var(--plt-color-primary-content);
+  --plt-root-secondary: var(--plt-color-secondary);
+  --plt-root-secondary-content: var(--plt-color-secondary-content);
+  --plt-root-accent: var(--plt-color-accent);
+  --plt-root-accent-content: var(--plt-color-accent-content);
+  --plt-root-neutral: var(--plt-color-neutral);
+  --plt-root-neutral-content: var(--plt-color-neutral-content);
+  --plt-root-info: var(--plt-color-info);
+  --plt-root-info-content: var(--plt-color-info-content);
+  --plt-root-border-color: var(--plt-border-color);
+  --plt-root-meta: var(--plt-color-meta);
+}
+
+[data-plt-surface] {
+  /* Page palette (base, muted). `initial` sends headings and links back to the
+     theme's own colour, the fallback in its h1–h4 and a rules. */
+  --plt-color-base-100: var(--plt-root-base-100);
+  --plt-color-base-200: var(--plt-root-base-200);
+  --plt-color-base-300: var(--plt-root-base-300);
+  --plt-color-base-content: var(--plt-root-base-content);
+  --plt-color-primary: var(--plt-root-primary);
+  --plt-color-primary-content: var(--plt-root-primary-content);
+  --plt-color-secondary: var(--plt-root-secondary);
+  --plt-color-secondary-content: var(--plt-root-secondary-content);
+  --plt-color-accent: var(--plt-root-accent);
+  --plt-color-accent-content: var(--plt-root-accent-content);
+  --plt-color-neutral: var(--plt-root-neutral);
+  --plt-color-neutral-content: var(--plt-root-neutral-content);
+  --plt-color-info: var(--plt-root-info);
+  --plt-color-info-content: var(--plt-root-info-content);
+  --plt-border-color: var(--plt-root-border-color);
+  --plt-color-meta: var(--plt-root-meta);
+  --plt-color-heading: initial;
+  --plt-color-link: initial;
+
+  --color-base-100: var(--plt-color-base-100);
+  --color-base-200: var(--plt-color-base-200);
+  --color-base-300: var(--plt-color-base-300);
+  --color-base-content: var(--plt-color-base-content);
+  --color-primary: var(--plt-color-primary);
+  --color-primary-content: var(--plt-color-primary-content);
+  --color-secondary: var(--plt-color-secondary);
+  --color-secondary-content: var(--plt-color-secondary-content);
+  --color-accent: var(--plt-color-accent);
+  --color-accent-content: var(--plt-color-accent-content);
+  --color-neutral: var(--plt-color-neutral);
+  --color-neutral-content: var(--plt-color-neutral-content);
+  --color-info: var(--plt-color-info);
+  --color-info-content: var(--plt-color-info-content);
+
+  background: var(--plt-color-base-100);
+  color: var(--plt-color-base-content);
+}
+
+[data-plt-surface="muted"] { background: var(--plt-color-base-200); }
+
+[data-plt-surface="inverse"] {
+  --plt-surface-ground: var(--plt-surface-inverse);
+  --plt-surface-ink: var(--plt-surface-inverse-content);
+}
+
+[data-plt-surface="accent"] {
+  --plt-surface-ground: var(--plt-surface-accent);
+  --plt-surface-ink: var(--plt-surface-accent-content);
+}
+
+[data-plt-surface="info"] {
+  --plt-surface-ground: var(--plt-surface-info);
+  --plt-surface-ink: var(--plt-surface-info-content);
+  --plt-color-info: var(--plt-surface-ink);
+  --plt-color-info-content: var(--plt-surface-ground);
+}
+
+/* Solid surfaces: one ground, one ink. Brand roles become ink on ground, so
+ * buttons, badges and focus rings never sink into the surface. Meta text does
+ * not fade, because a theme's pair may have no contrast to spare. */
+[data-plt-surface="inverse"],
+[data-plt-surface="accent"],
+[data-plt-surface="info"] {
+  --plt-color-base-100: var(--plt-surface-ground);
+  --plt-color-base-200: var(--plt-surface-ground);
+  --plt-color-base-300: color-mix(in oklab, var(--plt-surface-ink) 20%, var(--plt-surface-ground));
+  --plt-color-base-content: var(--plt-surface-ink);
+  --plt-color-primary: var(--plt-surface-ink);
+  --plt-color-primary-content: var(--plt-surface-ground);
+  --plt-color-secondary: var(--plt-surface-ink);
+  --plt-color-secondary-content: var(--plt-surface-ground);
+  --plt-color-accent: var(--plt-surface-ink);
+  --plt-color-accent-content: var(--plt-surface-ground);
+  --plt-color-neutral: var(--plt-surface-ink);
+  --plt-color-neutral-content: var(--plt-surface-ground);
+  --plt-border-color: color-mix(in oklab, var(--plt-surface-ink) 35%, transparent);
+  --plt-color-meta: var(--plt-surface-ink);
+  --plt-color-heading: var(--plt-surface-ink);
+  --plt-color-link: var(--plt-surface-ink);
+}
+
+/* daisyUI fades labels to 60% of the text colour. */
+[data-plt-surface] .d-label { color: var(--plt-color-meta); }

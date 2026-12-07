@@ -100,7 +100,7 @@ h4 {
   font-weight: var(--plt-heading-weight);
   letter-spacing: 0.025em;
   line-height: 1.2;
-  color: var(--plt-color-primary);
+  color: var(--plt-color-heading, var(--plt-color-primary));
 }
 
 .theme-headline-lg {

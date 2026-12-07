@@ -532,3 +532,13 @@ span classes or JavaScript. Source and keyboard order remain the document order.
 ## Gradient surface (`playlovetoys` theme)
 
 Class hooks for chrome that wears the signature gradient. `.plt-gradient-surface` goes on a navbar or footer: links, headings, labels, ghost/outline buttons and focus rings turn white, `d-btn-primary` turns white with primary ink, and fields stay white. `.plt-surface-reset` goes on a panel that opens from it (dropdown, mega menu, drawer, dialog) to restore the light surface. `--plt-gradient-surface` holds the gradient. Other themes do not define these hooks.
+
+## Section surfaces
+
+`data-plt-surface` on a section wrapper selects its ground and repaints what is inside (`src/surfaces.css`, all themes): `base` (page), `muted` (`base-200`), and the solid `inverse` (`neutral`), `accent` and `info`. It redefines the `--plt-color-*` tokens and the daisyUI `--color-*` variables for base, primary, secondary, accent, neutral and info. On a solid surface everything uses one ink: brand buttons and badges turn ink on ground, and meta text and labels do not fade.
+
+- Surfaces nest. A light card or dialog inside a solid surface takes `data-plt-surface="base"`.
+- Do not set the attribute on `<html>`, and do not put components that paint their own ground (Hero, SplitCta, PromoStrip, `.plt-gradient-surface`) inside a solid surface. Status components (`d-alert-*`) go in a nested `base`.
+- Buttons on a solid surface: `d-btn-primary` or `d-btn-outline`. The plain `d-btn` has the same ground as the surface.
+- A theme changes a pair with `--plt-surface-{inverse,accent,info}` and its `-content`. `playlovetoys` uses the secondary pink for `accent` (white on the accent pink is 3.7:1). Contrast is tested in the browser for `playlovetoys` only; other themes get the contrast of their own role pairs.
+- `--plt-color-heading` and `--plt-color-link` carry the `h1`–`h4` and `a` colour. They are unset by default, so the theme's own colour applies; a surface (or the `playlovetoys` Hero) sets them.

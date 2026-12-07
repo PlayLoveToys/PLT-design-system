@@ -111,7 +111,7 @@ h1,
 h2,
 h3,
 h4 {
-  color: var(--plt-color-base-content);
+  color: var(--plt-color-heading, var(--plt-color-base-content));
   font-weight: var(--plt-heading-weight);
   letter-spacing: var(--plt-heading-tracking);
   text-transform: var(--plt-heading-transform);
@@ -151,13 +151,13 @@ li::marker {
 }
 
 a {
-  color: var(--plt-color-primary);
+  color: var(--plt-color-link, var(--plt-color-primary));
   text-decoration: underline;
   text-decoration-color: rgba(139, 124, 246, 0.4);
 }
 
 a:hover {
-  color: var(--plt-docs-accent-bright);
+  color: var(--plt-color-link, var(--plt-docs-accent-bright));
   text-decoration-color: currentColor;
 }
 

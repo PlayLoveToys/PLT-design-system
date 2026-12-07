@@ -205,7 +205,7 @@
   position: relative;
   overflow: hidden;
   border-bottom: var(--plt-section-border-width) solid var(--plt-border-color);
-  background: var(--plt-color-warning);
+  background: var(--plt-hero-background, var(--plt-color-warning));
 }
 .plt-hero__media { position: absolute; inset: 0; }
 .plt-hero__media img,
