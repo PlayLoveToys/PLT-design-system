@@ -346,6 +346,8 @@ Accessibility (ARIA 1.2 combobox): the input has `role="combobox"`, `aria-autoco
 
 No-JS: the Liquid adapter renders a `data-plt-fallback` GET form that the element retires on upgrade (what was typed is kept).
 
+Small roots: where `html` is below 16px (Dawn's 62.5% root), the field, labels, option titles and meta text stay at 14px or more and the thumbnail at 40px. Option links have no underline and long titles wrap, with or without the Tailwind preflight. `.theme-body-lg` keeps 16px and, in the `playlovetoys` theme, the quick view close button keeps 32px.
+
 ## Pagination
 
 Required: `pages` — array of `{ label, url?, current?, disabled? }`.
