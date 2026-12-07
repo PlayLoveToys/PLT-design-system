@@ -22,6 +22,13 @@
 }
 .plt-market-selector__summary::-webkit-details-marker { display: none; }
 
+@layer base {
+  :where(.plt-market-selector .d-menu button) {
+    border: 0;
+    background: none;
+  }
+}
+
 .plt-section-header__eyebrow { justify-self: start; }
 .plt-section-header__title { margin: 0; color: var(--plt-color-primary); }
 .plt-section-header__description {

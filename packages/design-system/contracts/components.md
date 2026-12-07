@@ -154,6 +154,8 @@ Optional: `country_aria_label`, `language_aria_label`, `current_language_label` 
 
 Anatomy: `.plt-market-selector` with two native `details.d-dropdown` panels (`d-menu d-dropdown-content`, `d-badge` summaries). Links are plain `<a href>` — no app JS.
 
+The Liquid renderer also accepts trusted `country_options` and `language_options` list-item HTML in place of the corresponding link array, for example buttons associated with independent localization forms. Pass `current_country_label` or `current_language_label` when supplying the corresponding slot. Liquid renders only the controls with options. Set `placement: 'top-start'` in a footer to open the menus above their summaries. Supply a unique `group_name` to open only one menu at a time.
+
 ## Footer
 
 Required: `site_name`.
