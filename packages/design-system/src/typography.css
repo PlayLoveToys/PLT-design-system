@@ -61,7 +61,8 @@
 
 .theme-body-lg {
   font-family: var(--plt-font-body);
-  font-size: var(--plt-text-body);
+  /* shortcut: px floor for roots below 16px (PLT-liquid-theme EX-4); remove with the Dawn root in WP-10. */
+  font-size: max(16px, var(--plt-text-body));
   line-height: 1.625;
 }
 
