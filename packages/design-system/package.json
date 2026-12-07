@@ -12,7 +12,7 @@
     "test": "vitest run",
     "check": "npm run check:conformance && npm run check:renderers && npm run check:contracts && npm run test && npm run check:css && npm run check:themes && npm run build:demo && npm run build:themes",
     "build:themes": "node scripts/build-themes.mjs",
-    "check:css": "stylelint \"src/patterns.css\" \"src/primitives.css\" \"src/typography.css\" \"src/base.css\" \"src/utilities.css\" \"src/geometry.css\" \"src/components/*.css\"",
+    "check:css": "stylelint \"src/patterns.css\" \"src/primitives.css\" \"src/surfaces.css\" \"src/typography.css\" \"src/base.css\" \"src/utilities.css\" \"src/geometry.css\" \"src/components/*.css\"",
     "check:themes": "node scripts/check-theme-rules.mjs"
   },
   "files": [
@@ -33,6 +33,7 @@
     "./geometry": "./src/geometry.css",
     "./utilities": "./src/utilities.css",
     "./primitives": "./src/primitives.css",
+    "./surfaces": "./src/surfaces.css",
     "./patterns": "./src/patterns.css",
     "./variant-picker": "./src/components/variant-picker.css",
     "./web-components": "./src/components/web-components.css",

@@ -100,11 +100,11 @@ h4 {
   font-weight: var(--plt-heading-weight);
   letter-spacing: var(--plt-heading-tracking);
   line-height: 1.15;
-  color: var(--plt-ink);
+  color: var(--plt-color-heading, var(--plt-ink));
 }
 
 a {
-  color: var(--plt-link);
+  color: var(--plt-color-link, var(--plt-link));
 }
 
 ::selection {

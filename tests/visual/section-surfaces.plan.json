@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "plt-section-surfaces",
+  "source": "packages/design-system/contracts/components.md",
+  "runner": {
+    "kind": "vitest-playwright",
+    "command": "npm run test:browser -w @playlovetoys/web-components",
+    "testFile": "packages/web-components/tests/browser/surfaces.test.ts"
+  },
+  "fixtures": ["playlovetoys theme, PLT-liquid-theme stylesheet composition"],
+  "policy": {
+    "mutations": "fixture-only",
+    "baselineUpdates": "human-approval"
+  },
+  "scenarios": [
+    {
+      "id": "surface-legibility",
+      "criterion": "Headings, links, meta text, labels, buttons, badges, fields and cards follow the section surface",
+      "setup": "Same content on the page and on each data-plt-surface value, with a nested base surface",
+      "actions": ["Render every surface", "Focus the field on each solid surface"],
+      "assertions": [
+        "Text reaches 4.5:1 on inverse, accent and info",
+        "A nested base surface renders like a top-level one",
+        "The focused field shows a ring in the surface ink"
+      ],
+      "visual": {
+        "checkpoint": "section-surfaces",
+        "comparison": "observation",
+        "viewports": [{"width": 375, "height": 900}, {"width": 1280, "height": 900}]
+      },
+      "evidence": ["test-output", "screenshot"]
+    },
+    {
+      "id": "hero-ink",
+      "criterion": "The Hero heading and outline action take the light ink of the copy, over media and over the theme gradient",
+      "setup": "Hero with and without the media modifier",
+      "actions": ["Render both heroes"],
+      "assertions": [
+        "Heading, body and outline action are white",
+        "Without media the ground is the theme gradient"
+      ],
+      "visual": {
+        "checkpoint": "section-surfaces",
+        "comparison": "observation",
+        "viewports": [{"width": 375, "height": 900}, {"width": 1280, "height": 900}]
+      },
+      "evidence": ["test-output", "screenshot"]
+    }
+  ]
+}

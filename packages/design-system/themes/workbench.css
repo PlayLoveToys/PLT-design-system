@@ -113,12 +113,12 @@ samp,
 }
 
 a {
-  color: var(--plt-ink-slate-dim);
+  color: var(--plt-color-link, var(--plt-ink-slate-dim));
   text-decoration-color: var(--plt-border-strong);
 }
 
 a:hover {
-  color: var(--plt-ink-coral-dim);
+  color: var(--plt-color-link, var(--plt-ink-coral-dim));
   text-decoration-color: currentColor;
 }
 

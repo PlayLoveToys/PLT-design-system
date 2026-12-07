@@ -41,6 +41,7 @@ An application can pick the theme at build time (for example from a `THEME` envi
 ## Tokens a theme sets
 
 - Colors: `--plt-color-{base-100,base-200,base-300,base-content,primary,secondary,accent,neutral,info,success,warning,error}` and their `-content` pairs.
+- Section surfaces (optional): `--plt-surface-{inverse,accent,info}` and their `-content` pairs, which default to the neutral, accent and info roles. A theme that colours `h1`–`h4` or `a` writes it as `var(--plt-color-heading, <colour>)` / `var(--plt-color-link, <colour>)`. `--plt-hero-background` sets the Hero ground without media.
 - Shape: `--plt-radius-{selector,field,box}`, `--plt-size-{selector,field}`, `--plt-border-width`, `--plt-section-border-width`, `--plt-border-color`.
 - Elevation: `--plt-shadow-color`, `--plt-shadow-offset`, `--plt-shadow-hover-offset`, `--plt-shadow-active-offset` (set the offsets to `0px` to remove hard shadows).
 - Surface relief: `--plt-elevation-inset` (an inset `box-shadow` list). Cards (`.d-card.theme-elevated`) paint it on an overlay above their children, so a photo or banner that fills one side of the card gets the same relief as the rest. Empty by default. Do not set inset shadows on the card's own `box-shadow`: media covers them.
