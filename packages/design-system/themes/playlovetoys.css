@@ -158,12 +158,12 @@ a {
   color: #ffffff;
 }
 
-.plt-hero .d-btn-outline {
+.plt-hero .d-btn-outline:where(:not(.plt-hero [data-plt-surface] *)) {
   color: #ffffff;
   border-color: #ffffff;
 }
 
-.plt-hero .d-btn-outline:hover {
+.plt-hero .d-btn-outline:where(:not(.plt-hero [data-plt-surface] *)):hover {
   background: rgb(255 255 255 / 0.16);
 }
 
