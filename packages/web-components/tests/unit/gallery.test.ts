@@ -204,4 +204,59 @@ describe('ProductGallery slides, zoom, lightbox and thumbnail track', () => {
     expect(slides[1].hidden).toBe(false);
     expect(document.activeElement).toBe(thumbs[1]);
   });
+
+  it('keeps all media available in desktop stacked/columns layouts without thumbnails', () => {
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: undefined });
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 });
+    document.body.innerHTML = `
+      <plt-product-gallery layout="columns" mobile-layout="hide">
+        <div class="plt-product-detail__gallery-main">
+          <div data-plt-gallery-slide data-media-id="11"><img src="a.jpg" alt="a"></div>
+          <div data-plt-gallery-slide data-media-id="22" hidden><img src="b.jpg" alt="b"></div>
+          <div data-plt-gallery-slide data-media-id="33" hidden><img src="c.jpg" alt="c"></div>
+        </div>
+      </plt-product-gallery>`;
+    const gallery = document.querySelector('plt-product-gallery');
+    const slides = [...gallery.querySelectorAll('[data-plt-gallery-slide]')];
+    expect(slides.map((slide) => slide.hidden)).toEqual([false, false, false]);
+    expect(gallery.selectMedia('22')).toBe(true);
+    expect(slides.map((slide) => slide.hidden)).toEqual([false, false, false]);
+    expect(slides.map((slide) => slide.hasAttribute('data-selected'))).toEqual([false, true, false]);
+  });
+
+  it('switches stacked desktop media to the selected slide on mobile when thumbnails are shown', () => {
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: undefined });
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 });
+    document.body.innerHTML = `
+      <plt-product-gallery layout="stacked" mobile-layout="show">
+        <div class="plt-product-detail__gallery-main">
+          <div data-plt-gallery-slide data-media-id="11"><img src="a.jpg" alt="a"></div>
+          <div data-plt-gallery-slide data-media-id="22" hidden><img src="b.jpg" alt="b"></div>
+        </div>
+        <div data-plt-gallery-thumb-track>
+          <button data-plt-gallery-thumb aria-current="true"><img src="a.jpg" alt=""></button>
+          <button data-plt-gallery-thumb aria-current="false"><img src="b.jpg" alt=""></button>
+        </div>
+      </plt-product-gallery>`;
+    const gallery = document.querySelector('plt-product-gallery');
+    const slides = [...gallery.querySelectorAll('[data-plt-gallery-slide]')];
+    expect(slides.map((slide) => slide.hidden)).toEqual([false, false]);
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    window.dispatchEvent(new Event('resize'));
+    expect(slides.map((slide) => slide.hidden)).toEqual([false, true]);
+  });
+
+  it('shows all media on mobile when thumbnails are hidden or replaced by columns', () => {
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: undefined });
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    document.body.innerHTML = `
+      <plt-product-gallery layout="thumbnail_slider" mobile-layout="columns">
+        <div class="plt-product-detail__gallery-main">
+          <div data-plt-gallery-slide data-media-id="11"><img src="a.jpg" alt="a"></div>
+          <div data-plt-gallery-slide data-media-id="22" hidden><img src="b.jpg" alt="b"></div>
+        </div>
+      </plt-product-gallery>`;
+    const slides = [...document.querySelectorAll('[data-plt-gallery-slide]')];
+    expect(slides.map((slide) => slide.hidden)).toEqual([false, false]);
+  });
 });

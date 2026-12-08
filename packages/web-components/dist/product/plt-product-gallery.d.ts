@@ -43,8 +43,19 @@ export declare class PltProductGallery extends LitElement {
             attribute: string;
             reflect: boolean;
         };
+        layout: {
+            type: StringConstructor;
+            reflect: boolean;
+        };
+        mobileLayout: {
+            type: StringConstructor;
+            attribute: string;
+            reflect: boolean;
+        };
     };
     selectedIndex: number;
+    layout: "thumbnail" | "thumbnail_slider" | "stacked" | "columns";
+    mobileLayout: "show" | "hide" | "columns";
     constructor();
     protected createRenderRoot(): this;
     /** Thumbnails in document order. */
@@ -53,8 +64,11 @@ export declare class PltProductGallery extends LitElement {
     get slides(): HTMLElement[];
     /** Index the main image currently shows (the server markup shows the current thumb). */
     private _shownIndex;
+    private _lastGridMode;
     private _opener;
+    private _onResize;
     connectedCallback(): void;
+    disconnectedCallback(): void;
     protected updated(changed: PropertyValues<this>): void;
     /** Shows thumbnail `index` in the main image (or its slide). */
     select(index: number): void;
@@ -67,6 +81,8 @@ export declare class PltProductGallery extends LitElement {
     private _apply;
     /** Slides mode: show one slide, quiet the one that was showing. */
     private _showSlide;
+    /** Stacked/columns show every media item; thumbnail layouts keep one active slide. */
+    private _isGridMode;
     /** Moves the thumbnail track (not the page) so the selected thumbnail is visible. */
     private _scrollThumbIntoView;
     private _pageThumbs;

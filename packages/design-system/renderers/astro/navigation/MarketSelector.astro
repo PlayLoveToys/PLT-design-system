@@ -3,6 +3,11 @@ interface MarketOption {
   label: string;
   url: string;
   current?: boolean;
+  code?: string;
+  isoCode?: string;
+  flag?: string;
+  currencySymbol?: string;
+  currencyCode?: string;
 }
 
 interface Props {
@@ -10,7 +15,12 @@ interface Props {
   languages: MarketOption[];
   countryAriaLabel?: string;
   languageAriaLabel?: string;
+  currentCountryLabel?: string;
   currentLanguageLabel?: string;
+  filterCountries?: boolean;
+  countryFilterLabel?: string;
+  countryFilterPlaceholder?: string;
+  countryFilterEmptyLabel?: string;
 }
 
 const {
@@ -18,45 +28,72 @@ const {
   languages = [],
   countryAriaLabel = "Select country",
   languageAriaLabel = "Select language",
+  currentCountryLabel,
   currentLanguageLabel,
+  filterCountries = false,
+  countryFilterLabel = "Search countries",
+  countryFilterPlaceholder = "Search countries",
+  countryFilterEmptyLabel = "No countries found",
 } = Astro.props;
 
-const currentCountry = countries.find((c) => c.current) ?? countries[0];
+const currentCountry = countries.find((country) => country.current) ?? countries[0];
 const currentLanguage =
   currentLanguageLabel ??
-  languages.find((l) => l.current)?.label ??
+  languages.find((language) => language.current)?.label ??
   languages[0]?.label ??
   "";
+const searchText = (country: MarketOption) =>
+  [country.label, country.code, country.isoCode, country.currencySymbol, country.currencyCode]
+    .filter(Boolean)
+    .join(" ");
 ---
 
-<div class="plt-market-selector">
-  <details class="d-dropdown d-dropdown-end">
-    <summary class="d-badge d-badge-ghost plt-market-selector__summary" aria-label={countryAriaLabel}>
-      {currentCountry?.label}
-    </summary>
-    <ul class="d-menu d-dropdown-content bg-base-200 rounded-box z-[110] mt-2 w-44 p-2 shadow">
-      {
-        countries.map((country) => (
-          <li>
-            <a href={country.url} aria-current={country.current ? "true" : undefined}>{country.label}</a>
+<plt-market-selector class="plt-market-selector">
+  {countries.length > 0 && (
+    <details class="d-dropdown d-dropdown-end">
+      <summary class="d-badge d-badge-ghost plt-market-selector__summary" aria-label={countryAriaLabel}>
+        {currentCountry?.code || currentCountry?.isoCode || currentCountry?.flag ? (
+          <span class="plt-market-selector__country-flag" data-plt-country-flag data-country-code={currentCountry.code || currentCountry.isoCode} data-flag={currentCountry.flag} aria-hidden="true">{currentCountry.flag}</span>
+        ) : null}
+        <span class="plt-market-selector__country-label">{currentCountryLabel ?? currentCountry?.label}</span>
+        {(currentCountry?.currencySymbol || currentCountry?.currencyCode) && (
+          <span class="plt-market-selector__country-currency">{currentCountry.currencySymbol} {currentCountry.currencyCode}</span>
+        )}
+      </summary>
+      <ul class="d-menu d-dropdown-content bg-base-200 rounded-box z-[110] mt-2 w-52 p-2 shadow">
+        {filterCountries && (
+          <li class="plt-market-selector__filter-item">
+            <input class="d-input d-input-sm plt-market-selector__filter" type="search" data-plt-market-filter aria-label={countryFilterLabel} placeholder={countryFilterPlaceholder} autocomplete="off" spellcheck="false" />
           </li>
-        ))
-      }
-    </ul>
-  </details>
+        )}
+        {countries.map((country) => (
+          <li data-plt-market-option data-search={searchText(country)}>
+            <a href={country.url} aria-current={country.current ? "true" : undefined}>
+              {(country.code || country.isoCode || country.flag) && (
+                <span class="plt-market-selector__country-flag" data-plt-country-flag data-country-code={country.code || country.isoCode} data-flag={country.flag} aria-hidden="true">{country.flag}</span>
+              )}
+              <span class="plt-market-selector__country-label">{country.label}</span>
+              {(country.currencySymbol || country.currencyCode) && (
+                <span class="plt-market-selector__country-currency">{country.currencySymbol} {country.currencyCode}</span>
+              )}
+            </a>
+          </li>
+        ))}
+        {filterCountries && <li class="plt-market-selector__empty" data-plt-market-empty role="status" aria-live="polite" hidden>{countryFilterEmptyLabel}</li>}
+      </ul>
+    </details>
+  )}
 
-  <details class="d-dropdown d-dropdown-end">
-    <summary class="d-badge d-badge-ghost plt-market-selector__summary" aria-label={languageAriaLabel}>
-      {currentLanguage}
-    </summary>
-    <ul class="d-menu d-dropdown-content bg-base-200 rounded-box z-[110] mt-2 w-28 p-2 shadow">
-      {
-        languages.map((language) => (
-          <li>
-            <a href={language.url} aria-current={language.current ? "true" : undefined}>{language.label}</a>
-          </li>
-        ))
-      }
-    </ul>
-  </details>
-</div>
+  {languages.length > 0 && (
+    <details class="d-dropdown d-dropdown-end">
+      <summary class="d-badge d-badge-ghost plt-market-selector__summary" aria-label={languageAriaLabel}>
+        {currentLanguage}
+      </summary>
+      <ul class="d-menu d-dropdown-content bg-base-200 rounded-box z-[110] mt-2 w-28 p-2 shadow">
+        {languages.map((language) => (
+          <li><a href={language.url} aria-current={language.current ? "true" : undefined}>{language.label}</a></li>
+        ))}
+      </ul>
+    </details>
+  )}
+</plt-market-selector>

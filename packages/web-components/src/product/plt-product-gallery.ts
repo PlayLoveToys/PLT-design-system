@@ -55,13 +55,19 @@ const THUMBS_NEXT = "[data-plt-gallery-thumbs-next]";
 export class PltProductGallery extends LitElement {
   static override properties = {
     selectedIndex: { type: Number, attribute: "selected-index", reflect: true },
+    layout: { type: String, reflect: true },
+    mobileLayout: { type: String, attribute: "mobile-layout", reflect: true },
   };
 
   declare selectedIndex: number;
+  declare layout: "thumbnail" | "thumbnail_slider" | "stacked" | "columns";
+  declare mobileLayout: "show" | "hide" | "columns";
 
   constructor() {
     super();
     this.selectedIndex = -1;
+    this.layout = "thumbnail_slider";
+    this.mobileLayout = "show";
     this.addEventListener("click", (event) => this._onClick(event));
     this.addEventListener("keydown", (event) => this._onKeydown(event));
     this.addEventListener("pointermove", (event) => this._onPointerMove(event));
@@ -84,14 +90,20 @@ export class PltProductGallery extends LitElement {
 
   /** Index the main image currently shows (the server markup shows the current thumb). */
   private _shownIndex = -1;
+  private _lastGridMode = false;
   private _opener: HTMLElement | null = null;
+  private _onResize = () => {
+    if (this._isGridMode() !== this._lastGridMode) this._showSlide(this.selectedIndex, this._shownIndex);
+  };
 
   override connectedCallback() {
     super.connectedCallback();
     retireFallback(this);
+    if (typeof window !== "undefined") window.addEventListener("resize", this._onResize);
     const thumbs = this.thumbs;
     const current = thumbs.findIndex((thumb) => thumb.getAttribute("aria-current") === "true");
-    this._shownIndex = current >= 0 ? current : thumbs.length ? 0 : -1;
+    const visibleSlide = this.slides.findIndex((slide) => !slide.hidden);
+    this._shownIndex = current >= 0 ? current : visibleSlide >= 0 ? visibleSlide : thumbs.length || this.slides.length ? 0 : -1;
     if (this.selectedIndex < 0) this.selectedIndex = this._shownIndex;
     // Synchronously, as the former vanilla element did, so markup is right on upgrade.
     this._markCurrent();
@@ -99,7 +111,15 @@ export class PltProductGallery extends LitElement {
     this._scrollThumbIntoView(false);
   }
 
+  override disconnectedCallback() {
+    if (typeof window !== "undefined") window.removeEventListener("resize", this._onResize);
+    super.disconnectedCallback();
+  }
+
   protected override updated(changed: PropertyValues<this>) {
+    if (changed.has("layout") || changed.has("mobileLayout")) {
+      this._showSlide(this.selectedIndex, this._shownIndex);
+    }
     // Only a consumer-set index swaps the image; the initial one is already shown.
     if (changed.has("selectedIndex") && this.selectedIndex !== this._shownIndex) this._apply();
   }
@@ -107,11 +127,14 @@ export class PltProductGallery extends LitElement {
   /** Shows thumbnail `index` in the main image (or its slide). */
   select(index: number) {
     const thumbs = this.thumbs;
-    if (index < 0 || index >= thumbs.length || index === this.selectedIndex) return;
+    const slides = this.slides;
+    const count = slides.length || thumbs.length;
+    if (index < 0 || index >= count || index === this.selectedIndex) return;
     this.selectedIndex = index;
     this._apply();
-    const src = thumbs[index].querySelector("img")?.getAttribute("src") ?? "";
-    const mediaId = this.slides[index]?.dataset.mediaId;
+    const source = thumbs[index]?.querySelector("img") ?? slides[index]?.querySelector("img");
+    const src = source?.getAttribute("src") ?? "";
+    const mediaId = slides[index]?.dataset.mediaId;
     emit<PltGalleryChangeDetail>(this, GALLERY_CHANGE_EVENT, mediaId ? { index, src, mediaId } : { index, src });
   }
 
@@ -133,6 +156,7 @@ export class PltProductGallery extends LitElement {
       thumb.setAttribute("aria-current", on ? "true" : "false");
       if (thumb.getAttribute("role") === "tab") thumb.setAttribute("aria-selected", on ? "true" : "false");
     });
+    this.slides.forEach((slide, i) => slide.toggleAttribute("data-selected", i === this.selectedIndex));
   }
 
   private _apply() {
@@ -141,6 +165,9 @@ export class PltProductGallery extends LitElement {
     this._markCurrent();
     this._showSlide(this.selectedIndex, previous);
     this._scrollThumbIntoView(true);
+    // A slide-per-media gallery already contains the selected media. The main-image swap
+    // remains for the original single-image + thumbnail contract.
+    if (this.slides.length) return;
     const thumb = this.thumbs[this.selectedIndex];
     const source = thumb?.querySelector("img");
     const main = this.querySelector<HTMLImageElement>(MAIN_IMAGE);
@@ -159,15 +186,33 @@ export class PltProductGallery extends LitElement {
   private _showSlide(index: number, previous: number) {
     const slides = this.slides;
     if (!slides.length || index < 0) return;
+    const gridMode = this._isGridMode();
     slides.forEach((slide, i) => {
-      slide.hidden = i !== index;
+      slide.hidden = !gridMode && i !== index;
+      slide.toggleAttribute("data-selected", i === index);
     });
-    if (previous >= 0 && previous !== index && slides[previous]) pauseMedia(slides[previous]);
-    if (previous >= 0 && previous !== index) {
-      for (const video of slides[index]?.querySelectorAll<HTMLVideoElement>("video[autoplay]") ?? []) {
-        video.play?.()?.catch(() => {});
-      }
+
+    if (previous >= 0 && previous !== index && !gridMode && slides[previous]) pauseMedia(slides[previous]);
+    if (previous >= 0 && previous !== index && !gridMode) resumeAutoplayMedia(slides[index]);
+    if (this._lastGridMode && !gridMode) {
+      slides.forEach((slide, i) => {
+        if (i !== index) pauseMedia(slide);
+      });
+      resumeAutoplayMedia(slides[index]);
     }
+    this._lastGridMode = gridMode;
+  }
+
+  /** Stacked/columns show every media item; thumbnail layouts keep one active slide. */
+  private _isGridMode(): boolean {
+    const desktop = typeof window !== "undefined" && (
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(min-width: 750px)").matches
+        : window.innerWidth >= 750
+    );
+    return desktop
+      ? this.layout === "stacked" || this.layout === "columns"
+      : this.mobileLayout === "hide" || this.mobileLayout === "columns";
   }
 
   /** Moves the thumbnail track (not the page) so the selected thumbnail is visible. */
@@ -300,6 +345,13 @@ function pauseMedia(slide: HTMLElement) {
     } else if (/vimeo\.com/.test(src)) {
       frame.contentWindow?.postMessage(JSON.stringify({ method: "pause" }), "*");
     }
+  }
+}
+
+/** Resumes only videos explicitly marked for autoplay when their slide becomes active. */
+function resumeAutoplayMedia(slide?: HTMLElement) {
+  for (const video of slide?.querySelectorAll<HTMLVideoElement>("video[autoplay]") ?? []) {
+    video.play?.()?.catch(() => {});
   }
 }
 
