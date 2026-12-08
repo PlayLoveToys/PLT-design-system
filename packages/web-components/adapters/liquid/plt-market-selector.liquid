@@ -1,14 +1,21 @@
 {% doc %}
-  Liquid adapter for the MarketSelector. Each control accepts either links or trusted pre-rendered list items.
-  Self-contained: it renders no other snippet and needs no
-  JavaScript (the markup is styled by @playlovetoys/design-system).
+  Liquid adapter for the MarketSelector with ISO flags and optional country filtering; localization forms and market resolution stay in the consumer.
+  Requires the @playlovetoys/web-components bundle for flag hydration and country filtering; localization forms and market resolution stay in the consumer.
 
-  @param {object[]} [countries] - [{ label, url, current? }]
+  @param {object[]} [countries] - [{ label, url, current?, code?, flag?, currency_symbol?, currency_code? }]
   @param {object[]} [languages] - [{ label, url, current? }]
-  @param {string} [country_options] - Trusted HTML list items for the country menu
+  @param {string} [country_options] - Trusted HTML list items; filterable items use data-plt-market-option and data-search
   @param {string} [language_options] - Trusted HTML list items for the language menu
   @param {string} [current_country_label] - Visible current country
+  @param {string} [current_country_code] - ISO country code for the current flag
+  @param {string} [current_country_flag] - Optional explicit current flag glyph
+  @param {string} [current_currency_symbol] - Current market currency symbol
+  @param {string} [current_currency_code] - Current market currency code
   @param {string} [current_language_label] - Visible current language
+  @param {boolean} [filter_countries] - Renders the country filter input
+  @param {string} [country_filter_label] - Accessible filter label
+  @param {string} [country_filter_placeholder] - Filter input placeholder
+  @param {string} [country_filter_empty_label] - No-results message
   @param {string} [country_aria_label] - Accessible country selector label
   @param {string} [language_aria_label] - Accessible language selector label
   @param {string} [placement] - top-start for a footer; defaults to bottom-end
@@ -30,18 +37,35 @@
   if summary_language == blank and languages.size > 0
     assign summary_language = languages.first.label
   endif
+
   assign summary_country = current_country_label
+  assign summary_country_code = current_country_code
+  assign summary_country_flag = current_country_flag
+  assign summary_currency_symbol = current_currency_symbol
+  assign summary_currency_code = current_currency_code
   if summary_country == blank
     for country in countries
       if country.current
         assign summary_country = country.label
+        assign summary_country_code = country.code | default: country.iso_code
+        assign summary_country_flag = country.flag
+        assign summary_currency_symbol = country.currency_symbol | default: country.currency.symbol
+        assign summary_currency_code = country.currency_code | default: country.currency.iso_code
         break
       endif
     endfor
   endif
   if summary_country == blank and countries.size > 0
     assign summary_country = countries.first.label
+    assign summary_country_code = countries.first.code | default: countries.first.iso_code
+    assign summary_country_flag = countries.first.flag
+    assign summary_currency_symbol = countries.first.currency_symbol | default: countries.first.currency.symbol
+    assign summary_currency_code = countries.first.currency_code | default: countries.first.currency.iso_code
   endif
+
+  assign country_filter_label_text = country_filter_label | default: 'Search countries'
+  assign country_filter_placeholder_text = country_filter_placeholder | default: 'Search countries'
+  assign country_filter_empty_text = country_filter_empty_label | default: 'No countries found'
   assign dropdown_position = 'd-dropdown-end'
   assign dropdown_spacing = 'mt-2'
   assign summary_classes = 'd-badge d-badge-ghost'
@@ -52,18 +76,40 @@
   endif
 -%}
 {% if countries != blank or country_options != blank or languages != blank or language_options != blank %}
-<div class="plt-market-selector">
+<plt-market-selector class="plt-market-selector">
   {% if countries != blank or country_options != blank %}
   <details class="d-dropdown {{ dropdown_position }}"{% if group_name != blank %} name="{{ group_name | escape }}"{% endif %}>
-    <summary class="{{ summary_classes }} plt-market-selector__summary" aria-label="{{ country_label | escape }}">{{ summary_country | escape }}</summary>
-    <ul class="d-menu d-dropdown-content bg-base-200 rounded-box z-[110] {{ dropdown_spacing }} p-2 shadow{% if country_options != blank %} plt-surface-reset w-56 max-h-60 flex-nowrap overflow-y-auto text-sm{% else %} w-44{% endif %}">
+    <summary class="{{ summary_classes }} plt-market-selector__summary" aria-label="{{ country_label | escape }}">
+      {% if summary_country_code != blank or summary_country_flag != blank %}<span class="plt-market-selector__country-flag" data-plt-country-flag data-country-code="{{ summary_country_code | escape }}" data-flag="{{ summary_country_flag | escape }}" aria-hidden="true">{{ summary_country_flag | escape }}</span>{% endif %}
+      <span class="plt-market-selector__country-label">{{ summary_country | escape }}</span>
+      {% if summary_currency_symbol != blank or summary_currency_code != blank %}<span class="plt-market-selector__country-currency">{{ summary_currency_symbol | escape }}{% if summary_currency_code != blank %} {{ summary_currency_code | escape }}{% endif %}</span>{% endif %}
+    </summary>
+    <ul class="d-menu d-dropdown-content bg-base-200 rounded-box z-[110] {{ dropdown_spacing }} p-2 shadow{% if country_options != blank %} plt-surface-reset w-56 max-h-60 flex-nowrap overflow-y-auto text-sm{% else %} w-52{% endif %}">
+      {% if filter_countries %}
+        <li class="plt-market-selector__filter-item">
+          <input class="d-input d-input-sm plt-market-selector__filter" type="search" data-plt-market-filter aria-label="{{ country_filter_label_text | escape }}" placeholder="{{ country_filter_placeholder_text | escape }}" autocomplete="off" spellcheck="false">
+        </li>
+      {% endif %}
       {% if country_options != blank %}
         {{ country_options }}
       {% else %}
         {% for country in countries %}
-          <li><a href="{{ country.url | escape }}"{% if country.current %} aria-current="true"{% endif %}>{{ country.label | escape }}</a></li>
+          {%- liquid
+            assign option_country_code = country.code | default: country.iso_code
+            assign option_currency_symbol = country.currency_symbol | default: country.currency.symbol
+            assign option_currency_code = country.currency_code | default: country.currency.iso_code
+            assign option_search = country.label | append: ' ' | append: option_country_code | append: ' ' | append: option_currency_symbol | append: ' ' | append: option_currency_code
+          -%}
+          <li data-plt-market-option data-search="{{ option_search | escape }}">
+            <a href="{{ country.url | escape }}"{% if country.current %} aria-current="true"{% endif %}>
+              {% if option_country_code != blank or country.flag != blank %}<span class="plt-market-selector__country-flag" data-plt-country-flag data-country-code="{{ option_country_code | escape }}" data-flag="{{ country.flag | escape }}" aria-hidden="true">{{ country.flag | escape }}</span>{% endif %}
+              <span class="plt-market-selector__country-label">{{ country.label | escape }}</span>
+              {% if option_currency_symbol != blank or option_currency_code != blank %}<span class="plt-market-selector__country-currency">{{ option_currency_symbol | escape }}{% if option_currency_code != blank %} {{ option_currency_code | escape }}{% endif %}</span>{% endif %}
+            </a>
+          </li>
         {% endfor %}
       {% endif %}
+      {% if filter_countries %}<li class="plt-market-selector__empty" data-plt-market-empty role="status" aria-live="polite" hidden>{{ country_filter_empty_text | escape }}</li>{% endif %}
     </ul>
   </details>
   {% endif %}
@@ -81,5 +127,5 @@
     </ul>
   </details>
   {% endif %}
-</div>
+</plt-market-selector>
 {% endif %}

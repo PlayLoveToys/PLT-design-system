@@ -17,8 +17,14 @@ class PltProductGallery extends LitElement {
     super();
     /** Index the main image currently shows (the server markup shows the current thumb). */
     this._shownIndex = -1;
+    this._lastGridMode = false;
     this._opener = null;
+    this._onResize = () => {
+      if (this._isGridMode() !== this._lastGridMode) this._showSlide(this.selectedIndex, this._shownIndex);
+    };
     this.selectedIndex = -1;
+    this.layout = "thumbnail_slider";
+    this.mobileLayout = "show";
     this.addEventListener("click", (event) => this._onClick(event));
     this.addEventListener("keydown", (event) => this._onKeydown(event));
     this.addEventListener("pointermove", (event) => this._onPointerMove(event));
@@ -38,25 +44,37 @@ class PltProductGallery extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     retireFallback(this);
+    if (typeof window !== "undefined") window.addEventListener("resize", this._onResize);
     const thumbs = this.thumbs;
     const current = thumbs.findIndex((thumb) => thumb.getAttribute("aria-current") === "true");
-    this._shownIndex = current >= 0 ? current : thumbs.length ? 0 : -1;
+    const visibleSlide = this.slides.findIndex((slide) => !slide.hidden);
+    this._shownIndex = current >= 0 ? current : visibleSlide >= 0 ? visibleSlide : thumbs.length || this.slides.length ? 0 : -1;
     if (this.selectedIndex < 0) this.selectedIndex = this._shownIndex;
     this._markCurrent();
     this._showSlide(this.selectedIndex, -1);
     this._scrollThumbIntoView(false);
   }
+  disconnectedCallback() {
+    if (typeof window !== "undefined") window.removeEventListener("resize", this._onResize);
+    super.disconnectedCallback();
+  }
   updated(changed) {
+    if (changed.has("layout") || changed.has("mobileLayout")) {
+      this._showSlide(this.selectedIndex, this._shownIndex);
+    }
     if (changed.has("selectedIndex") && this.selectedIndex !== this._shownIndex) this._apply();
   }
   /** Shows thumbnail `index` in the main image (or its slide). */
   select(index) {
     const thumbs = this.thumbs;
-    if (index < 0 || index >= thumbs.length || index === this.selectedIndex) return;
+    const slides = this.slides;
+    const count = slides.length || thumbs.length;
+    if (index < 0 || index >= count || index === this.selectedIndex) return;
     this.selectedIndex = index;
     this._apply();
-    const src = thumbs[index].querySelector("img")?.getAttribute("src") ?? "";
-    const mediaId = this.slides[index]?.dataset.mediaId;
+    const source = thumbs[index]?.querySelector("img") ?? slides[index]?.querySelector("img");
+    const src = source?.getAttribute("src") ?? "";
+    const mediaId = slides[index]?.dataset.mediaId;
     emit(this, GALLERY_CHANGE_EVENT, mediaId ? { index, src, mediaId } : { index, src });
   }
   /**
@@ -76,6 +94,7 @@ class PltProductGallery extends LitElement {
       thumb.setAttribute("aria-current", on ? "true" : "false");
       if (thumb.getAttribute("role") === "tab") thumb.setAttribute("aria-selected", on ? "true" : "false");
     });
+    this.slides.forEach((slide, i) => slide.toggleAttribute("data-selected", i === this.selectedIndex));
   }
   _apply() {
     const previous = this._shownIndex;
@@ -83,6 +102,7 @@ class PltProductGallery extends LitElement {
     this._markCurrent();
     this._showSlide(this.selectedIndex, previous);
     this._scrollThumbIntoView(true);
+    if (this.slides.length) return;
     const thumb = this.thumbs[this.selectedIndex];
     const source = thumb?.querySelector("img");
     const main = this.querySelector(MAIN_IMAGE);
@@ -99,16 +119,25 @@ class PltProductGallery extends LitElement {
   _showSlide(index, previous) {
     const slides = this.slides;
     if (!slides.length || index < 0) return;
+    const gridMode = this._isGridMode();
     slides.forEach((slide, i) => {
-      slide.hidden = i !== index;
+      slide.hidden = !gridMode && i !== index;
+      slide.toggleAttribute("data-selected", i === index);
     });
-    if (previous >= 0 && previous !== index && slides[previous]) pauseMedia(slides[previous]);
-    if (previous >= 0 && previous !== index) {
-      for (const video of slides[index]?.querySelectorAll("video[autoplay]") ?? []) {
-        video.play?.()?.catch(() => {
-        });
-      }
+    if (previous >= 0 && previous !== index && !gridMode && slides[previous]) pauseMedia(slides[previous]);
+    if (previous >= 0 && previous !== index && !gridMode) resumeAutoplayMedia(slides[index]);
+    if (this._lastGridMode && !gridMode) {
+      slides.forEach((slide, i) => {
+        if (i !== index) pauseMedia(slide);
+      });
+      resumeAutoplayMedia(slides[index]);
     }
+    this._lastGridMode = gridMode;
+  }
+  /** Stacked/columns show every media item; thumbnail layouts keep one active slide. */
+  _isGridMode() {
+    const desktop = typeof window !== "undefined" && (typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 750px)").matches : window.innerWidth >= 750);
+    return desktop ? this.layout === "stacked" || this.layout === "columns" : this.mobileLayout === "hide" || this.mobileLayout === "columns";
   }
   /** Moves the thumbnail track (not the page) so the selected thumbnail is visible. */
   _scrollThumbIntoView(smooth) {
@@ -211,7 +240,9 @@ class PltProductGallery extends LitElement {
   }
 }
 PltProductGallery.properties = {
-  selectedIndex: { type: Number, attribute: "selected-index", reflect: true }
+  selectedIndex: { type: Number, attribute: "selected-index", reflect: true },
+  layout: { type: String, reflect: true },
+  mobileLayout: { type: String, attribute: "mobile-layout", reflect: true }
 };
 function pauseMedia(slide) {
   for (const video of slide.querySelectorAll("video")) video.pause?.();
@@ -222,6 +253,12 @@ function pauseMedia(slide) {
     } else if (/vimeo\.com/.test(src)) {
       frame.contentWindow?.postMessage(JSON.stringify({ method: "pause" }), "*");
     }
+  }
+}
+function resumeAutoplayMedia(slide) {
+  for (const video of slide?.querySelectorAll("video[autoplay]") ?? []) {
+    video.play?.()?.catch(() => {
+    });
   }
 }
 export {

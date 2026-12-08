@@ -31,6 +31,7 @@ None fetches data, formats money, mutates the cart or routes: the frontend does.
 | Collection | `<plt-sort-select>` | `options`, `name`, `label` | `plt:sort-change` (cancelable) |
 | Collection | `<plt-pagination>` | `pages`, `previous-url`, `next-url` | `plt:page-change` (cancelable) |
 | Navigation | `<plt-navbar>` | Navbar + MegaMenu markup (`plt-navbar.liquid` adapter or DS `navbar.liquid` renderer); opt-in `hover-delay`, `[data-plt-megamenu]`, `publish-height`, deferred images, overflow "More" (see `contracts/components.md`) | `plt:navbar-toggle`, `plt:megamenu-toggle`, `plt:navbar-overflow` |
+| Navigation | `<plt-market-selector>` | MarketSelector markup; optional country ISO codes, currency metadata and `[data-plt-market-filter]` (see `contracts/components.md`) | — |
 
 Two kinds of element:
 
@@ -47,7 +48,7 @@ frontends call `event.preventDefault()` and navigate themselves.
 
 Contracts: `packages/design-system/contracts/components.md` (VariantPicker,
 QuantitySelector, CartDrawer, CartLine, FilterBar, SortSelect, Pagination,
-ProductDetail, ProductQuickView, Navbar, MegaMenu).
+ProductDetail, ProductQuickView, Navbar, MegaMenu, MarketSelector).
 
 ## `<plt-variant-picker>`
 

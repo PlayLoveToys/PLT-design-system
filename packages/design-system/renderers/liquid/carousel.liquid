@@ -1,7 +1,19 @@
 {% comment %}
   PLT Carousel shell. Optional heading, prev_label, next_label.
-  Pass slide markup as `slides` (HTML string / capture). No scroll JS.
+  Pass slide markup as `slides` (HTML string / capture). Scroll behaviour stays in the app.
+  Pagination is page-based: pass one direct child per page and pagination_count.
+  pagination_style accepts dots, counter or numbers.
 {% endcomment %}
+{%- liquid
+  assign pagination_kind = pagination_style | default: ''
+  assign page_count = pagination_count | default: 0 | plus: 0
+  assign page_current = pagination_current | default: 1 | plus: 0
+  assign pagination_aria = pagination_label | default: 'Carousel pages'
+  assign page_aria = page_label | default: 'Go to page'
+  if page_current < 1 or page_current > page_count
+    assign page_current = 1
+  endif
+-%}
 <section class="plt-carousel">
   {% if heading != blank %}<h2 class="theme-headline-lg plt-carousel__heading">{{ heading | escape }}</h2>{% endif %}
   <div class="plt-carousel__viewport">
@@ -11,4 +23,24 @@
     <button type="button" class="d-btn d-btn-square d-btn-outline theme-bordered" aria-label="{{ prev_label | default: 'Previous' | escape }}">{{ prev_label | default: 'Previous' | escape }}</button>
     <button type="button" class="d-btn d-btn-square d-btn-outline theme-bordered" aria-label="{{ next_label | default: 'Next' | escape }}">{{ next_label | default: 'Next' | escape }}</button>
   </div>
+  {% if page_count > 1 and pagination_kind == 'counter' %}
+    <div class="plt-carousel__pagination plt-carousel__pagination--counter" data-plt-carousel-pagination data-plt-carousel-pagination-style="counter" data-plt-carousel-page-count="{{ page_count }}" role="group" aria-label="{{ pagination_aria | escape }}">
+      <span data-plt-carousel-current aria-live="polite">{{ page_current }}</span>
+      <span aria-hidden="true"> / </span>
+      <span data-plt-carousel-total>{{ page_count }}</span>
+    </div>
+  {% elsif page_count > 1 and pagination_kind == 'dots' or page_count > 1 and pagination_kind == 'numbers' %}
+    <div class="plt-carousel__pagination plt-carousel__pagination--{{ pagination_kind }}" data-plt-carousel-pagination data-plt-carousel-pagination-style="{{ pagination_kind }}" data-plt-carousel-page-count="{{ page_count }}" role="group" aria-label="{{ pagination_aria | escape }}">
+      {% for page in (1..page_count) %}
+        {%- assign page_aria_label = page_aria | append: ' ' | append: forloop.index | append: ' of ' | append: page_count -%}
+        <button type="button" class="plt-carousel__page" data-plt-carousel-page="{{ forloop.index0 }}" aria-label="{{ page_aria_label | escape }}"{% if forloop.index == page_current %} aria-current="page"{% endif %}>
+          {% if pagination_kind == 'numbers' %}
+            {{ forloop.index }}
+          {% else %}
+            <span class="plt-carousel__dot" aria-hidden="true"></span>
+          {% endif %}
+        </button>
+      {% endfor %}
+    </div>
+  {% endif %}
 </section>
