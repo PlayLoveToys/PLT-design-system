@@ -21,6 +21,8 @@
     display: block;
     padding: 0.5rem 0.75rem;
     border-radius: var(--radius-field, 0.25rem);
+    text-decoration: none;
+    overflow-wrap: anywhere;
     transition: background-color 0.15s ease;
   }
 
@@ -44,6 +46,14 @@
 
 .plt-predictive-search > .d-input {
   flex: 1 1 12rem;
+  /* shortcut: px floor for roots below 16px (PLT-liquid-theme EX-4); the rest is daisyUI's own size. Remove with the Dawn root in WP-10. */
+  font-size: max(14px, var(--font-size, 0.875rem), 0.875rem);
+}
+
+/* shortcut: px floors for roots below 16px (PLT-liquid-theme EX-4); remove with the Dawn root in WP-10. */
+.plt-predictive-search .theme-label-bold,
+.plt-predictive-search .theme-meta {
+  font-size: max(14px, 0.875rem);
 }
 
 .plt-predictive-search__panel {
@@ -79,8 +89,9 @@
 
 .plt-predictive-search__image {
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  /* shortcut: px floor for roots below 16px (PLT-liquid-theme EX-4); remove with the Dawn root in WP-10. */
+  width: max(40px, 2.5rem);
+  height: max(40px, 2.5rem);
   object-fit: cover;
   border-radius: var(--radius-field, 0.25rem);
 }

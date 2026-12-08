@@ -40,6 +40,15 @@
   --plt-color-error: #ff5a78;
   --plt-color-error-content: #2e2b35;
 
+  /* White on the accent pink is 3.7:1, so the accent surface takes the deeper
+     pink (4.7:1), like the primary action and the gradient surface. */
+  --plt-surface-accent: var(--plt-color-secondary);
+  --plt-surface-accent-content: var(--plt-color-secondary-content);
+
+  /* Heroes and banners wear the signature gradient. A token, so it holds when
+     an app imports patterns.css again after the theme. */
+  --plt-hero-background: var(--plt-gradient);
+
   /* Brand extras used by the rules below. */
   --plt-purple-deep: #3a2456;
   --plt-purple-soft: #efeaf5;
@@ -102,11 +111,11 @@ h4 {
   font-weight: var(--plt-heading-weight);
   letter-spacing: var(--plt-heading-tracking);
   line-height: 1.1;
-  color: var(--plt-color-neutral);
+  color: var(--plt-color-heading, var(--plt-color-neutral));
 }
 
 a {
-  color: var(--plt-color-accent);
+  color: var(--plt-color-link, var(--plt-color-accent));
 }
 
 ::selection {
@@ -141,10 +150,21 @@ a {
   box-shadow: none;
 }
 
-/* Heroes and banners wear the signature gradient. */
+/* Headings and links follow the white copy instead of the page colours. */
 .plt-hero {
-  background: var(--plt-gradient);
+  --plt-color-heading: currentColor;
+  --plt-color-link: currentColor;
+
   color: #ffffff;
+}
+
+.plt-hero .d-btn-outline:where(:not(.plt-hero [data-plt-surface] *)) {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.plt-hero .d-btn-outline:where(:not(.plt-hero [data-plt-surface] *)):hover {
+  background: rgb(255 255 255 / 0.16);
 }
 
 .plt-hero .d-btn-primary {
@@ -181,7 +201,7 @@ a {
 .d-btn-secondary {
   background: var(--plt-color-secondary);
   border-color: var(--plt-color-secondary);
-  color: #ffffff;
+  color: var(--plt-color-secondary-content);
 }
 
 .d-btn-neutral,
@@ -300,4 +320,46 @@ a {
 
 .plt-gradient-surface .plt-surface-reset :focus-visible {
   outline-color: var(--plt-color-accent);
+}
+
+/* Section surfaces (src/surfaces.css): the parts of this theme with fixed
+ * colours. Fields stay white with page ink and, on a solid surface, show focus
+ * with a ring in the surface ink. */
+[data-plt-surface] {
+  --plt-surface-hover: var(--plt-purple-soft);
+  --plt-surface-ring: transparent;
+}
+
+:is([data-plt-surface="inverse"], [data-plt-surface="accent"], [data-plt-surface="info"]) {
+  --plt-surface-hover: rgb(0 0 0 / 0.16);
+  --plt-surface-ring: var(--plt-surface-ink);
+}
+
+[data-plt-surface] .d-btn-outline:hover {
+  background: var(--plt-surface-hover);
+}
+
+[data-plt-surface] .d-btn-neutral {
+  color: var(--plt-color-neutral-content);
+}
+
+[data-plt-surface] .d-btn-info {
+  color: var(--plt-color-info-content);
+}
+
+[data-plt-surface] :is(.d-input, .d-select, .d-textarea) {
+  color: var(--plt-root-base-content);
+}
+
+[data-plt-surface] :is(.d-input, .d-select, .d-textarea):focus {
+  outline: 2px solid var(--plt-surface-ring);
+  outline-offset: 2px;
+}
+
+/* shortcut: the close button keeps its 32px size and 12px glyph on roots below
+ * 16px (PLT-liquid-theme EX-4); remove with the Dawn root in WP-10. */
+plt-quick-view [data-quick-view-close].d-btn-sm {
+  min-width: 32px;
+  min-height: 32px;
+  font-size: max(12px, 0.75rem);
 }

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "plt-small-root",
+  "source": "packages/design-system/contracts/components.md",
+  "runner": {
+    "kind": "vitest-playwright",
+    "command": "npm run test:browser -w @playlovetoys/web-components",
+    "testFile": "packages/web-components/tests/browser/small-root.test.ts"
+  },
+  "fixtures": ["playlovetoys theme, PLT-liquid-theme stylesheet composition, 8.8px, 12.1px and 16px roots"],
+  "policy": {
+    "mutations": "fixture-only",
+    "baselineUpdates": "human-approval"
+  },
+  "scenarios": [
+    {
+      "id": "small-root-legibility",
+      "criterion": "PredictiveSearch, theme-body-lg and the quick view close button stay legible when the root font size is below 16px",
+      "setup": "Predictive search with two products (one with a long unbroken title), a theme-body-lg paragraph and a quick view",
+      "actions": ["Type a query and set results", "Open and close the quick view"],
+      "assertions": [
+        "Field, labels, titles and meta text are 14px and the thumbnail is 40px at every root size",
+        "Option links have no underline and the long title does not overflow the panel or the page",
+        "Body copy is at least 16px",
+        "The quick view close button is 32px and closes the dialog"
+      ],
+      "visual": {
+        "checkpoint": "small-root",
+        "comparison": "observation",
+        "viewports": [{"width": 375, "height": 900}, {"width": 1440, "height": 900}]
+      },
+      "evidence": ["test-output", "screenshot"]
+    }
+  ]
+}

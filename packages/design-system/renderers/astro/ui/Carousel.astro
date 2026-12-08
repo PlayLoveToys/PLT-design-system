@@ -3,9 +3,27 @@ interface Props {
   heading?: string;
   prevLabel?: string;
   nextLabel?: string;
+  paginationStyle?: "dots" | "counter" | "numbers";
+  paginationCount?: number;
+  paginationCurrent?: number;
+  paginationLabel?: string;
+  pageLabel?: string;
 }
 
-const { heading, prevLabel = "Previous", nextLabel = "Next" } = Astro.props;
+const {
+  heading,
+  prevLabel = "Previous",
+  nextLabel = "Next",
+  paginationStyle,
+  paginationCount = 0,
+  paginationCurrent = 1,
+  paginationLabel = "Carousel pages",
+  pageLabel = "Go to page",
+} = Astro.props;
+const pageCount = Math.max(0, Math.floor(Number(paginationCount) || 0));
+const currentPage = paginationCurrent >= 1 && paginationCurrent <= pageCount ? Math.floor(paginationCurrent) : 1;
+const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
+const showPagination = pageCount > 1 && ["dots", "counter", "numbers"].includes(paginationStyle ?? "");
 ---
 
 <section class="plt-carousel">
@@ -19,4 +37,20 @@ const { heading, prevLabel = "Previous", nextLabel = "Next" } = Astro.props;
     <button type="button" class="d-btn d-btn-square d-btn-outline theme-bordered" aria-label={prevLabel}>{prevLabel}</button>
     <button type="button" class="d-btn d-btn-square d-btn-outline theme-bordered" aria-label={nextLabel}>{nextLabel}</button>
   </div>
+  {showPagination && paginationStyle === "counter" && (
+    <div class="plt-carousel__pagination plt-carousel__pagination--counter" data-plt-carousel-pagination data-plt-carousel-pagination-style="counter" data-plt-carousel-page-count={pageCount} role="group" aria-label={paginationLabel}>
+      <span data-plt-carousel-current aria-live="polite">{currentPage}</span>
+      <span aria-hidden="true"> / </span>
+      <span data-plt-carousel-total>{pageCount}</span>
+    </div>
+  )}
+  {showPagination && (paginationStyle === "dots" || paginationStyle === "numbers") && (
+    <div class:list={["plt-carousel__pagination", `plt-carousel__pagination--${paginationStyle}`]} data-plt-carousel-pagination data-plt-carousel-pagination-style={paginationStyle} data-plt-carousel-page-count={pageCount} role="group" aria-label={paginationLabel}>
+      {pages.map((page) => (
+        <button type="button" class="plt-carousel__page" data-plt-carousel-page={page - 1} aria-label={`${pageLabel} ${page} of ${pageCount}`} aria-current={page === currentPage ? "page" : undefined}>
+          {paginationStyle === "numbers" ? page : <span class="plt-carousel__dot" aria-hidden="true" />}
+        </button>
+      ))}
+    </div>
+  )}
 </section>

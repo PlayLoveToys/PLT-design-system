@@ -42,6 +42,19 @@ Optional: `eyebrow`, `body`, `image_url`, `image_alt`, `primary_label`, `primary
 
 The presence of `image_url` selects the media presentation. Media acquisition, video lifecycle and CMS schema stay outside the contract.
 
+Style hooks for banners (an application adds them to its markup; the Astro and Liquid renderers do not need them). "Mobile" is below 48rem. Without hooks the Hero looks as before.
+
+- Height, on the root: `plt-hero--sm`, `--md`, `--lg` set a minimum (280, 340 and 390px on mobile; 420, 560 and 720px above), and `plt-hero--adapt` follows the proportions of the media. Copy taller than that makes the Hero grow and crops the media. With `--adapt`, give the `img` its `width` and `height`, so the space is reserved before it loads.
+- `data-plt-position`, on the root: where the copy sits from 48rem, `{top|middle|bottom}-{start|center|end}`. On mobile it is always centred.
+- `data-plt-align`, on the root: `start`, `center` or `end` for the text, badge and actions. `data-plt-align-mobile` changes it on mobile and needs `data-plt-align`.
+- `--plt-hero-overlay`, on the root: strength of the overlay, `0%` to `100%` (default `30%`). Copy without a box needs enough overlay for its photo. `patio` has its own overlay and ignores it.
+- `plt-hero__copy--box` with `data-plt-surface`, on `plt-hero__copy`: the copy in a box on that surface, at every width.
+- `plt-hero--below`, on the root: on mobile the copy goes under the media, on the Hero ground, without the overlay.
+- `plt-hero__media--split`, on `plt-hero__media`: two media side by side. Add `plt-hero__media--stack` to put one above the other on mobile, each with the height of the variant.
+- Media only: leave out `plt-hero__content` and `plt-hero__overlay`, and set a height hook. This is the one case without a heading; the image needs its own `alt`.
+
+With a height hook, `--below` or `--split`, the media covers its box instead of following `--plt-media-fit`, and transparent images sit on `--plt-media-background`. Media are direct children of `plt-hero__media` (`img`, `video` or `svg`). The heading takes any headline size (`theme-headline-sm` to `theme-headline-3xl`), and the heading and body may hold inline HTML that the application has sanitized.
+
 ## PromoStrip
 
 Required: `heading`.
@@ -150,9 +163,11 @@ Market and locale switch UI only. URL building, `{% form 'localization' %}`, and
 
 Required: `countries` — array of `{ label, url, current? }`; `languages` — array of `{ label, url, current? }`.
 
-Optional: `country_aria_label`, `language_aria_label`, `current_language_label` (summary text for the language control; defaults to the current language's `label`).
+Optional country metadata: `code` / `iso_code`, `flag`, `currency_symbol` / `currencySymbol`, `currency_code` / `currencyCode`. Optional controls: `filter_countries` / `filterCountries` (default false), `country_filter_label`, `country_filter_placeholder`, `country_filter_empty_label`, `country_aria_label`, `language_aria_label`, `current_country_label`, `current_language_label`, `current_country_code`, `current_country_flag`, `current_currency_symbol`, `current_currency_code`.
 
-Anatomy: `.plt-market-selector` with two native `details.d-dropdown` panels (`d-menu d-dropdown-content`, `d-badge` summaries). Links are plain `<a href>` — no app JS.
+Anatomy: `<plt-market-selector>` with native `details.d-dropdown` panels (`d-menu d-dropdown-content`, `d-badge` summaries). The enhancing Lit element (load the `@playlovetoys/web-components` bundle / `navigation/define` entry) converts two-letter ISO country codes to Unicode flags and filters country options by name, code or currency when `[data-plt-market-filter]` is present. It updates `[data-plt-market-option]` and `[data-plt-market-empty]`; links remain plain `<a href>` and no localization form is submitted by the component.
+
+The Liquid renderer also accepts trusted `country_options` and `language_options` list-item HTML in place of the corresponding link array, for example buttons associated with independent localization forms. Filterable custom country options must mark each `<li>` with `data-plt-market-option` and a searchable `data-search` value; flag spans use `data-plt-country-flag`, with `data-country-code` or `data-flag`. Pass current country metadata when supplying the country slot. Liquid renders only the controls with options. Set `placement: 'top-start'` in a footer to open the menus above their summaries. Supply a unique `group_name` to open only one menu at a time.
 
 ## Footer
 
@@ -203,13 +218,13 @@ Optional: `vendor`, `compare_at_price`, `badge`, `description`, `images` — arr
 
 Gallery override, option pickers and add-to-cart actions are injected via slots / render blocks.
 
-The gallery is wrapped in `<plt-product-gallery>` (`@playlovetoys/web-components`, Lit): `.plt-product-detail__thumb` buttons swap `.plt-product-detail__gallery-main img` (including `srcset`/`sizes`) and carry `aria-current`; arrow keys, Home and End move between thumbnails; `selectedIndex` / `select(index)` let the page show a variant's image; emits `plt:gallery-change` (`{ index, src, mediaId? }`).
+The gallery is wrapped in `<plt-product-gallery>` (`@playlovetoys/web-components`, Lit). `layout` accepts `thumbnail`, `thumbnail_slider`, `stacked` or `columns`; `mobile-layout` accepts `show`, `hide` or `columns`. Desktop `stacked` renders all media in one column and `columns` in two columns. On mobile, `show` presents the selected media with thumbnails, `hide` stacks all media without thumbnails, and `columns` shows a two-column media grid. The defaults (`thumbnail_slider`, `show`) preserve the original selected-slide + thumbnail behaviour. `.plt-product-detail__thumb` buttons carry `aria-current`; arrow keys, Home and End move between thumbnails; `selectedIndex` / `select(index)` / `selectMedia(id)` let the page select a variant's media; emits `plt:gallery-change` (`{ index, src, mediaId? }`). In grid layouts all slides remain available to assistive technology; the selected slide is marked with `data-selected`.
 
 Opt-in capabilities, switched on by the markup that carries them (a frontend that does not render these attributes behaves as before). Media markup (image, video, embed, 3D) stays in each frontend; the element owns selection, zoom, the lightbox and the thumbnail track:
 
 | Hook (attribute on the markup) | Behaviour |
 | --- | --- |
-| `[data-plt-gallery-slide]` (one per thumbnail, same order; optional `data-media-id`) | The selected slide is shown, the others get `hidden`. Video in a hidden slide pauses (YouTube/Vimeo embeds get a pause command) and an `autoplay` video resumes when shown. `gallery.selectMedia(id)` selects by `data-media-id` and returns whether one matched, so the page can follow a variant's featured media. |
+| `[data-plt-gallery-slide]` (one per media item, same order; optional `data-media-id`) | In thumbnail mode the selected slide is shown and the others get `hidden`; in stacked/columns grid modes every slide remains visible and the selected one gets `data-selected`. Video in a hidden slide pauses (YouTube/Vimeo embeds get a pause command) and an `autoplay` video resumes when shown. `gallery.selectMedia(id)` selects by `data-media-id` and returns whether one matched, so the page can follow a variant's featured media. |
 | `[data-plt-gallery-thumb]` | A thumbnail without the ProductDetail class. With `role="tab"` it also carries `aria-selected`. |
 | `[data-plt-gallery-zoom]` (wraps an `img`) | Mouse pointers set `--plt-zoom-x` / `--plt-zoom-y`; CSS scales the image on hover for fine pointers at 1024px and up. Touch is ignored; reduced motion drops the transition. |
 | `[data-plt-gallery-zoom-open]` + `dialog[data-plt-gallery-lightbox]` containing `[data-plt-gallery-lightbox-image]` and `[data-plt-gallery-lightbox-close]` | Opens the large image (`href`, or `data-zoom-src`; label from `data-zoom-alt`) in a modal `<dialog>`: the page behind is inert, Escape, the close button and the backdrop close it, and focus returns to the opener. Render the opener as a link to the large image, so it still works without JavaScript. |
@@ -233,6 +248,8 @@ Anatomy: wrapper `.plt-faq`; each item is daisyUI `d-collapse d-collapse-arrow` 
 Optional: `body` — HTML already sanitized by the consumer.
 
 Brand prose wrapper (`.plt-prose`). Not a CMS runtime: the consumer passes already-rendered HTML (or, in Astro, a default slot). Themes may override typography via tokens.
+
+Merchant content stays inside the column, with or without the Tailwind preflight: `img`, `video`, `iframe` and `svg` shrink to it, wide tables scroll inside it, and long words and URLs wrap. The first and last child have no browser margin; a leading heading keeps its own top margin.
 
 ## StickyAddToCart
 
@@ -346,6 +363,8 @@ Accessibility (ARIA 1.2 combobox): the input has `role="combobox"`, `aria-autoco
 
 No-JS: the Liquid adapter renders a `data-plt-fallback` GET form that the element retires on upgrade (what was typed is kept).
 
+Small roots: where `html` is below 16px (Dawn's 62.5% root), the field, labels, option titles and meta text stay at 14px or more and the thumbnail at 40px. Option links have no underline and long titles wrap, with or without the Tailwind preflight. `.theme-body-lg` keeps 16px and, in the `playlovetoys` theme, the quick view close button keeps 32px.
+
 ## Pagination
 
 Required: `pages` — array of `{ label, url?, current?, disabled? }`.
@@ -379,9 +398,9 @@ Shopify `heading_size` mapping: `h2` → `sm`, `h1` → `lg`, `h0` → `xl`, `hx
 
 ## Carousel
 
-Optional: `heading`, `prev_label` (default Previous), `next_label` (default Next).
+Optional: `heading`, `prev_label` (default Previous), `next_label` (default Next), `pagination_style` / `paginationStyle` (`dots|counter|numbers`), `pagination_count` / `paginationCount` (number of pages), `pagination_current` / `paginationCurrent` (1-based, default 1), `pagination_label` / `paginationLabel`, and `page_label` / `pageLabel`.
 
-Visual shell only: `.plt-carousel` with a snap track (default slot / Liquid `slides` HTML) and presentational prev/next `d-btn d-btn-square` buttons (no click handlers). Scroll behaviour stays in the app.
+Visual shell: `.plt-carousel` with a snap track (default slot / Liquid `slides` HTML), presentational prev/next `d-btn d-btn-square` buttons and an optional page indicator. When pagination is enabled, pass one direct track child per page and the matching page count. The indicator exposes `[data-plt-carousel-pagination]`, `[data-plt-carousel-current]`, `[data-plt-carousel-total]` and `[data-plt-carousel-page]`; the consumer owns scrolling, click handling and any Section Rendering request/update. Dot and number controls are buttons with an accessible page label and `aria-current="page"`; the counter announces its current page politely.
 
 Modifier `.plt-carousel--grid-lg` (mobile-only carousel): below `64rem` the track scrolls and snaps as above; from `64rem` it becomes a grid of `--plt-carousel-columns` columns (default 3) and `.plt-carousel__nav` hides. Set `--plt-carousel-columns` on the root or the track. The consumer sizes the slides below `64rem` (for example a peek width) and resets that width from `64rem`.
 
@@ -532,3 +551,13 @@ span classes or JavaScript. Source and keyboard order remain the document order.
 ## Gradient surface (`playlovetoys` theme)
 
 Class hooks for chrome that wears the signature gradient. `.plt-gradient-surface` goes on a navbar or footer: links, headings, labels, ghost/outline buttons and focus rings turn white, `d-btn-primary` turns white with primary ink, and fields stay white. `.plt-surface-reset` goes on a panel that opens from it (dropdown, mega menu, drawer, dialog) to restore the light surface. `--plt-gradient-surface` holds the gradient. Other themes do not define these hooks.
+
+## Section surfaces
+
+`data-plt-surface` on a section wrapper selects its ground and repaints what is inside (`src/surfaces.css`, all themes): `base` (page), `muted` (`base-200`), and the solid `inverse` (`neutral`), `accent` and `info`. It redefines the `--plt-color-*` tokens and the daisyUI `--color-*` variables for base, primary, secondary, accent, neutral and info. On a solid surface everything uses one ink: brand buttons and badges turn ink on ground, and meta text and labels do not fade.
+
+- Surfaces nest. A light card or dialog inside a solid surface takes `data-plt-surface="base"`.
+- Do not set the attribute on `<html>`, and do not put components that paint their own ground (Hero, SplitCta, PromoStrip, `.plt-gradient-surface`) inside a solid surface. Status components (`d-alert-*`) go in a nested `base`.
+- Buttons on a solid surface: `d-btn-primary` or `d-btn-outline`. The plain `d-btn` has the same ground as the surface.
+- A theme changes a pair with `--plt-surface-{inverse,accent,info}` and its `-content`. `playlovetoys` uses the secondary pink for `accent` (white on the accent pink is 3.7:1). Contrast is tested in the browser for `playlovetoys` only; other themes get the contrast of their own role pairs.
+- `--plt-color-heading` and `--plt-color-link` carry the `h1`–`h4` and `a` colour. They are unset by default, so the theme's own colour applies; a surface (or the `playlovetoys` Hero) sets them.

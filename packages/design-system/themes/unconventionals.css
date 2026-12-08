@@ -94,7 +94,7 @@ h4 {
   text-transform: var(--plt-heading-transform);
   letter-spacing: var(--plt-heading-tracking);
   line-height: 1;
-  color: var(--plt-ink);
+  color: var(--plt-color-heading, var(--plt-ink));
 }
 
 a {

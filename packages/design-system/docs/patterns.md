@@ -80,6 +80,18 @@ Product lookup, variants, quick-add, reviews, swatches and money formatting rema
 
 In `plt-hero--media`, `d-btn-outline` actions switch to a light outline (and a light fill on hover) so they stay legible over the image and overlay.
 
+Banner variants (height, copy position and alignment, copy box, overlay strength, two media, media only) are class and attribute hooks on the same markup; see the [Hero contract](../contracts/components.md#hero):
+
+```html
+<section class="d-hero plt-hero plt-hero--media plt-hero--adapt plt-hero--below" data-plt-position="middle-center" data-plt-align="center" style="--plt-hero-overlay: 0%">
+  <div class="plt-hero__media"><img src="banner.jpg" alt="" width="1600" height="800"></div>
+  <div class="d-hero-overlay plt-hero__overlay" aria-hidden="true"></div>
+  <div class="d-hero-content plt-hero__content">
+    <div class="plt-hero__copy plt-hero__copy--box" data-plt-surface="base">…</div>
+  </div>
+</section>
+```
+
 ## Split CTA
 
 Split CTA has no direct daisyUI component equivalent, so its outer composition remains PLT-specific while its contained primitives remain daisyUI.

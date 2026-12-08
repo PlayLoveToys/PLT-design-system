@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "plt-prose",
+  "source": "packages/design-system/contracts/components.md",
+  "runner": {
+    "kind": "vitest-playwright",
+    "command": "npm run test:browser -w @playlovetoys/web-components",
+    "testFile": "packages/web-components/tests/browser/prose.test.ts"
+  },
+  "fixtures": ["playlovetoys theme, with and without the Tailwind preflight"],
+  "policy": {
+    "mutations": "fixture-only",
+    "baselineUpdates": "human-approval"
+  },
+  "scenarios": [
+    {
+      "id": "prose-contained-content",
+      "criterion": "Merchant content in RichText never overflows its column, with or without the Tailwind preflight",
+      "setup": "Prose in a block, flex and grid parent with a 1600px image, video, iframe and svg, a 14-column table, a small table and a long URL",
+      "actions": ["Render at each viewport"],
+      "assertions": [
+        "Media, tables and links end inside the prose column and the page has no horizontal overflow",
+        "The image keeps its ratio, the wide table scrolls with aligned columns and the small table keeps its content width",
+        "The first and last paragraphs have no outer margin and a leading heading keeps its 1.75em top margin"
+      ],
+      "visual": {
+        "checkpoint": "prose",
+        "comparison": "observation",
+        "viewports": [{"width": 375, "height": 900}, {"width": 1440, "height": 900}]
+      },
+      "evidence": ["test-output", "screenshot"]
+    }
+  ]
+}

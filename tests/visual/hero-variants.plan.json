@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "plt-hero-variants",
+  "source": "packages/design-system/contracts/components.md",
+  "runner": {
+    "kind": "vitest-playwright",
+    "command": "npm run test:browser -w @playlovetoys/web-components",
+    "testFile": "packages/web-components/tests/browser/hero.test.ts"
+  },
+  "fixtures": ["playlovetoys theme, PLT-liquid-theme stylesheet composition", "playlovetoys theme with Tailwind preflight"],
+  "policy": {
+    "mutations": "fixture-only",
+    "baselineUpdates": "human-approval"
+  },
+  "scenarios": [
+    {
+      "id": "hero-height-and-media",
+      "criterion": "Height hooks, adapt, media only and two media size the Hero from the variant or the photo",
+      "setup": "One Hero per hook with SVG photos of known proportions",
+      "actions": ["Render every variant on mobile and desktop"],
+      "assertions": [
+        "sm, md and lg reach their minimum height and the photo fills it",
+        "adapt follows the photo, also without copy, and grows with taller copy",
+        "Two media share the width and stack on mobile on request",
+        "Nothing scrolls sideways"
+      ],
+      "visual": {
+        "checkpoint": "hero-variants",
+        "comparison": "observation",
+        "viewports": [{"width": 375, "height": 900}, {"width": 1280, "height": 900}]
+      },
+      "evidence": ["test-output", "screenshot"]
+    },
+    {
+      "id": "hero-copy",
+      "criterion": "The copy takes nine positions, three alignments, a box on a surface and a place under the media on mobile",
+      "setup": "One Hero per position, plus align, box, overlay and below heroes",
+      "actions": ["Render every variant on mobile and desktop"],
+      "assertions": [
+        "The copy sits in the requested position from 48rem and centred below",
+        "Text, badge and actions follow the alignment, with a separate mobile value",
+        "A copy box uses the ink of its surface, and a Hero inside a surface stays white",
+        "On mobile, below puts the copy under the media without the overlay"
+      ],
+      "visual": {
+        "checkpoint": "hero-variants",
+        "comparison": "observation",
+        "viewports": [{"width": 375, "height": 900}, {"width": 1280, "height": 900}]
+      },
+      "evidence": ["test-output", "screenshot"]
+    }
+  ]
+}

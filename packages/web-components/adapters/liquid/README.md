@@ -74,7 +74,7 @@ el demo; en storefront real el theme es dueño del bridge y del evento.
 ### Snippets relacionados
 
 - `plt-megamenu.liquid` — panel mega menú (contrato o `child_links` Shopify)
-- `plt-market-selector.liquid` — selector mercado/idioma
+- `plt-market-selector.liquid` — selector mercado/idioma; requires the `@playlovetoys/web-components` bundle for ISO flag hydration and country filtering
 - `plt-cart-drawer.liquid` — cajón del carrito enlazado vía `cart_drawer_id`
 - `plt-web-components.liquid` — carga del bundle en páginas sin otros adapters
 
