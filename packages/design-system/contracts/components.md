@@ -42,6 +42,19 @@ Optional: `eyebrow`, `body`, `image_url`, `image_alt`, `primary_label`, `primary
 
 The presence of `image_url` selects the media presentation. Media acquisition, video lifecycle and CMS schema stay outside the contract.
 
+Style hooks for banners (an application adds them to its markup; the Astro and Liquid renderers do not need them). "Mobile" is below 48rem. Without hooks the Hero looks as before.
+
+- Height, on the root: `plt-hero--sm`, `--md`, `--lg` set a minimum (280, 340 and 390px on mobile; 420, 560 and 720px above), and `plt-hero--adapt` follows the proportions of the media. Copy taller than that makes the Hero grow and crops the media. With `--adapt`, give the `img` its `width` and `height`, so the space is reserved before it loads.
+- `data-plt-position`, on the root: where the copy sits from 48rem, `{top|middle|bottom}-{start|center|end}`. On mobile it is always centred.
+- `data-plt-align`, on the root: `start`, `center` or `end` for the text, badge and actions. `data-plt-align-mobile` changes it on mobile and needs `data-plt-align`.
+- `--plt-hero-overlay`, on the root: strength of the overlay, `0%` to `100%` (default `30%`). Copy without a box needs enough overlay for its photo. `patio` has its own overlay and ignores it.
+- `plt-hero__copy--box` with `data-plt-surface`, on `plt-hero__copy`: the copy in a box on that surface, at every width.
+- `plt-hero--below`, on the root: on mobile the copy goes under the media, on the Hero ground, without the overlay.
+- `plt-hero__media--split`, on `plt-hero__media`: two media side by side. Add `plt-hero__media--stack` to put one above the other on mobile, each with the height of the variant.
+- Media only: leave out `plt-hero__content` and `plt-hero__overlay`, and set a height hook. This is the one case without a heading; the image needs its own `alt`.
+
+With a height hook, `--below` or `--split`, the media covers its box instead of following `--plt-media-fit`, and transparent images sit on `--plt-media-background`. Media are direct children of `plt-hero__media` (`img`, `video` or `svg`). The heading takes any headline size (`theme-headline-sm` to `theme-headline-3xl`), and the heading and body may hold inline HTML that the application has sanitized.
+
 ## PromoStrip
 
 Required: `heading`.

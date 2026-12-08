@@ -220,7 +220,7 @@
 .plt-hero__overlay {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--plt-color-base-content) 30%, transparent);
+  background: color-mix(in srgb, var(--plt-color-base-content) var(--plt-hero-overlay, 30%), transparent);
 }
 .plt-hero__content {
   position: relative;
@@ -229,17 +229,79 @@
   margin-inline: auto;
   padding-block: var(--plt-space-section-lg);
 }
-.plt-hero__copy { display: grid; gap: 1.5rem; max-width: var(--plt-measure); }
+.plt-hero__copy { display: grid; gap: 1.5rem; max-width: var(--plt-measure); overflow-wrap: anywhere; }
 .plt-hero--media .plt-hero__content { color: var(--plt-color-base-100); }
 /* Outline actions over media: light outline at rest, light fill on hover
  * (daisyUI variables carry the d- prefix). Overrides the dark border that
- * theme-bordered applies. */
-.plt-hero--media .d-btn-outline {
+ * theme-bordered applies. A copy box (data-plt-surface) keeps its own ink. */
+.plt-hero--media .d-btn-outline:where(:not(.plt-hero [data-plt-surface] *)) {
   --d-btn-color: var(--plt-color-base-100);
   --d-btn-fg: var(--plt-color-base-content);
   border-color: var(--plt-color-base-100);
 }
 .plt-hero__actions { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+/* Hero variants (contracts/components.md § Hero). Heights are px on purpose:
+ * they size a photo, not text, so they do not follow the root font size. */
+.plt-hero--sm { --plt-hero-height: 280px; }
+.plt-hero--md { --plt-hero-height: 340px; }
+.plt-hero--lg { --plt-hero-height: 390px; }
+.plt-hero--sm,
+.plt-hero--md,
+.plt-hero--lg { min-height: var(--plt-hero-height); }
+
+/* The photo is the ground of the section, so it fills its box. */
+.plt-hero:is(.plt-hero--adapt, .plt-hero--sm, .plt-hero--md, .plt-hero--lg, .plt-hero--below) .plt-hero__media,
+.plt-hero__media--split { background: var(--plt-media-background); }
+.plt-hero:is(.plt-hero--adapt, .plt-hero--sm, .plt-hero--md, .plt-hero--lg, .plt-hero--below) .plt-hero__media > *,
+.plt-hero .plt-hero__media--split > * { display: block; width: 100%; object-fit: cover; }
+
+.plt-hero__media--split { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); }
+.plt-hero__media--split > * { min-width: 0; min-height: 0; }
+
+/* Height from the media: it stays in flow, in the same cell as the copy, and
+ * grows (cropped) when the copy is taller. */
+.plt-hero--adapt .plt-hero__media { position: relative; grid-auto-rows: auto; align-self: stretch; width: 100%; }
+.plt-hero--adapt .plt-hero__media > * { height: auto; min-height: 100%; }
+
+.plt-hero__copy--box { box-sizing: border-box; padding: var(--plt-space-panel); border-radius: var(--plt-radius-box); }
+
+.plt-hero[data-plt-align] .plt-hero__copy {
+  justify-items: var(--plt-hero-align);
+  text-align: var(--plt-hero-align);
+}
+.plt-hero[data-plt-align] .plt-hero__actions { justify-content: var(--plt-hero-align); }
+.plt-hero[data-plt-align="start"] { --plt-hero-align: start; }
+.plt-hero[data-plt-align="center"] { --plt-hero-align: center; }
+.plt-hero[data-plt-align="end"] { --plt-hero-align: end; }
+
+@media (width < 48rem) {
+  .plt-hero[data-plt-align-mobile="start"] { --plt-hero-align: start; }
+  .plt-hero[data-plt-align-mobile="center"] { --plt-hero-align: center; }
+  .plt-hero[data-plt-align-mobile="end"] { --plt-hero-align: end; }
+
+  /* Two media one above the other, or the copy under the media: the media is
+     in flow and each item takes the height of the variant. */
+  .plt-hero__media--stack { grid-template-columns: 1fr; }
+  .plt-hero--below .plt-hero__media,
+  .plt-hero .plt-hero__media--stack { position: relative; align-self: stretch; width: 100%; }
+  .plt-hero--below:not(.plt-hero--adapt) .plt-hero__media > *,
+  .plt-hero:not(.plt-hero--adapt) .plt-hero__media--stack > * { height: var(--plt-hero-height, 340px); }
+  .plt-hero--below { min-height: 0; }
+  .plt-hero--below .plt-hero__content { grid-row-start: 2; }
+  .plt-hero--below .plt-hero__overlay { display: none; }
+}
+
+@media (width >= 48rem) {
+  .plt-hero--sm { --plt-hero-height: 420px; }
+  .plt-hero--md { --plt-hero-height: 560px; }
+  .plt-hero--lg { --plt-hero-height: 720px; }
+
+  .plt-hero[data-plt-position^="top"] .plt-hero__content { align-self: start; }
+  .plt-hero[data-plt-position^="bottom"] .plt-hero__content { align-self: end; }
+  .plt-hero[data-plt-position$="start"] .plt-hero__content { justify-content: start; }
+  .plt-hero[data-plt-position$="end"] .plt-hero__content { justify-content: end; }
+}
 
 .plt-split-cta {
   display: grid;
