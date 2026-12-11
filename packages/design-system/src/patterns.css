@@ -31,8 +31,14 @@
   white-space: nowrap;
 }
 .plt-market-selector__filter-item { padding: 0.25rem; }
-.plt-market-selector__filter { width: 100%; max-width: 100%; }
+.plt-market-selector__filter { box-sizing: border-box; width: 100%; max-width: 100%; }
 .plt-market-selector__empty { padding: 0.5rem; color: var(--plt-color-base-content); }
+/* The author display of the menu rows and flags beats the browser's [hidden],
+ * and consumers without preflight have nothing else that restores it. */
+.plt-market-selector :is([data-plt-market-option], [data-plt-market-empty], [data-plt-country-flag])[hidden] { display: none; }
+/* Without preflight, the line box around an inline summary pushes it off centre.
+ * The summary leaves that line; its panel keeps the same static position. */
+.plt-market-selector > details > .plt-market-selector__summary { display: flex; width: fit-content; }
 
 @layer base {
   :where(.plt-market-selector .d-menu button) {

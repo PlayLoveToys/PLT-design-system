@@ -290,6 +290,13 @@ a {
   background: rgb(255 255 255 / 0.16);
 }
 
+/* The market selector sits in the bar as ink on the gradient, not as a light chip. */
+.plt-gradient-surface .plt-market-selector__summary.d-badge-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: #ffffff;
+}
+
 /* The pink action would sink into the pink end: it turns white with purple ink. */
 .plt-gradient-surface .d-btn-primary {
   background: #ffffff;
@@ -316,6 +323,15 @@ a {
 
 .plt-gradient-surface .plt-surface-reset :is(h1, h2, h3, h4, a, .d-link, .d-label, .theme-meta, .d-menu, .d-btn-ghost, .d-btn-link, .d-btn-outline) {
   color: var(--plt-color-neutral);
+}
+
+/* Outline actions inside a light panel take back the page ink for border and hover. */
+.plt-gradient-surface .plt-surface-reset .d-btn-outline {
+  border-color: var(--plt-color-neutral);
+}
+
+.plt-gradient-surface .plt-surface-reset .d-btn-outline:hover {
+  background: var(--plt-color-base-200);
 }
 
 .plt-gradient-surface .plt-surface-reset :focus-visible {
