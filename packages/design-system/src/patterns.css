@@ -376,12 +376,14 @@
 
 .plt-newsletter { padding: var(--plt-space-section-lg) var(--plt-page-margin); }
 .plt-newsletter__card {
-  max-width: var(--plt-measure-short);
+  /* rem, not --plt-measure-short: 45ch of the condensed body font is ~355px. */
+  max-width: 36rem;
   margin-inline: auto;
   padding: var(--plt-space-panel);
   text-align: center;
 }
-.plt-newsletter__content { display: grid; gap: 1rem; }
+/* The card already pads; .d-card-body would pad a second time. */
+.plt-newsletter__card > .plt-newsletter__content { display: grid; gap: 1rem; padding: 0; }
 .plt-newsletter__form {
   display: flex;
   flex-direction: column;
