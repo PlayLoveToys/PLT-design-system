@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "plt-market-selector-compat",
+  "source": "packages/design-system/contracts/components.md",
+  "runner": {
+    "kind": "vitest-playwright",
+    "command": "npm run test:browser -w @playlovetoys/web-components",
+    "testFile": "packages/web-components/tests/browser/market-selector.test.ts"
+  },
+  "fixtures": ["playlovetoys theme without preflight, gradient bar and light panel inside it"],
+  "policy": {
+    "mutations": "fixture-only",
+    "baselineUpdates": "human-approval"
+  },
+  "scenarios": [
+    {
+      "id": "market-selector-without-preflight",
+      "criterion": "MarketSelector filters, stays legible and stays inside its panel in a consumer without preflight, on the gradient surface and on a light panel inside it",
+      "setup": "A gradient header and a reset panel, each with a country selector with a filter",
+      "actions": ["Open a selector", "Type a query with and without matches"],
+      "assertions": [
+        "Hidden options, empty message and empty flags are not displayed",
+        "The bar summary is white ink on a transparent background and the panel summary has a dark border",
+        "The filter does not overflow the panel",
+        "The summary is vertically centred with its row"
+      ],
+      "visual": {
+        "checkpoint": "market-selector",
+        "comparison": "observation",
+        "viewports": [{"width": 375, "height": 800}, {"width": 1440, "height": 800}]
+      },
+      "evidence": ["test-output", "screenshot"]
+    }
+  ]
+}
