@@ -1,15 +1,16 @@
 /* Theme: PlayLoveToys. The live storefront's brand: a playful, body-positive
  * look on white and cool paper, purple for structure, hot pink for the call to
- * action, teal as the secondary accent. Roboto Condensed for the interface,
- * Fredoka for headline moments, friendly 6px corners, soft cool-tinted
- * shadows and a quick, slightly springy motion.
+ * action, teal as the secondary accent. The brand type from
+ * src/typography.css (Fjalla One headlines, Atkinson Hyperlegible body,
+ * Space Grotesk labels), friendly 6px corners, soft cool-tinted shadows and
+ * a quick, slightly springy motion.
  *
  * Derived from the PlayLoveToys design system handoff (tokens/*.css, readme),
  * itself a layer over the b-style framework; only tokens and signature rules
  * are carried over. Pink on white is 3.7:1, so the primary action button uses
  * the handoff's deeper pink (#d62a54, 4.7:1) and #f4436c stays the accent for
- * links, badges and glows. Roboto Condensed and Fredoka are named here and
- * loaded by the consuming app.
+ * links, badges and glows. The fonts are named here and loaded by the
+ * consuming app.
  */
 @source "../renderers";
 
@@ -77,10 +78,12 @@
   --plt-shadow-hover-offset: 0px;
   --plt-shadow-active-offset: 0px;
 
-  --plt-font-display: "Fredoka", "Roboto Condensed", system-ui, sans-serif;
-  --plt-font-body: "Roboto Condensed", "Inter", system-ui, sans-serif;
-  --plt-font-accent: "Roboto Condensed", "Inter", system-ui, sans-serif;
-  --plt-heading-weight: 600;
+  /* Brand type, same families as src/typography.css. Fjalla One ships one
+     weight (400), so headings stay at 400 instead of a synthesised bold. */
+  --plt-font-display: "Fjalla One", "Arial Narrow", sans-serif;
+  --plt-font-body: "Atkinson Hyperlegible", Arial, sans-serif;
+  --plt-font-accent: "Space Grotesk", Arial, sans-serif;
+  --plt-heading-weight: 400;
   --plt-heading-tracking: -0.02em;
   --plt-heading-transform: none;
   --plt-label-weight: 600;
