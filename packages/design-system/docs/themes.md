@@ -68,6 +68,8 @@ Gutters, section spacing, panel padding and the product-card minimum grow linear
 
 The product grid no longer uses viewport media queries: it fits as many columns as its own width allows at `--plt-product-card-min`, up to the `--cols-N` hint, so it steps down by itself beside a filter sidebar.
 
+The `playlovetoys` theme uses a wide global page canvas of `143rem` (2288px at a 16px root), with the same fluid gutter for all standard containers. Keep `.plt-container--content` (72rem), `.plt-container--narrow` (48rem) and the text measure tokens independent; full-bleed media can intentionally extend beyond the page canvas. Consumers should map legacy page-width wrappers to this token rather than invent another maximum.
+
 Unset tokens fall back to the PLT defaults in `src/tokens.css`, `src/geometry.css` and `src/typography.css`.
 
 ## Adding a theme
