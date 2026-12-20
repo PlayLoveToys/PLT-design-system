@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "plt-global-page-width",
+  "source": "packages/design-system/docs/themes.md",
+  "runner": {
+    "kind": "vitest-playwright",
+    "command": "npm run test:browser -w @playlovetoys/web-components",
+    "testFile": "packages/web-components/tests/browser/page-width.test.ts"
+  },
+  "fixtures": ["PlayLoveToys theme; standard home, glossary, header, footer, content/narrow and full-bleed fixtures"],
+  "policy": {"mutations": "fixture-only", "baselineUpdates": "human-approval"},
+  "scenarios": [
+    {
+      "id": "wide-page-consistency",
+      "criterion": "Standard page containers share the 2288px global maximum and fluid gutter; narrow/content variants and full-bleed media remain independent.",
+      "setup": "Compile the PlayLoveToys theme and render independent container fixtures in Chromium at the 16px design root.",
+      "actions": ["Open fixtures at each viewport", "Measure element bounds and document overflow"],
+      "assertions": ["Home, glossary, header and footer share width and centering", "Content and narrow retain their named caps", "Full bleed uses the viewport", "No document overflow"],
+      "visual": {"checkpoint": "page-width", "comparison": "observation", "viewports": [{"width":375,"height":900},{"width":768,"height":900},{"width":1440,"height":900},{"width":1920,"height":900},{"width":2560,"height":900}]},
+      "evidence": ["test-output", "screenshot"]
+    }
+  ]
+}

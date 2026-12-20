@@ -91,7 +91,9 @@
   --plt-label-transform: uppercase;
   --plt-price-tracking: 0;
 
-  --plt-page-width: 90rem;
+  /* Wide storefront canvas: 2288px at the 16px design root. Text measures
+   * and the explicit content/narrow container variants remain independent. */
+  --plt-page-width: 143rem;
   --plt-gutter-min: 1.5;
   --plt-gutter-max: 3;
   --plt-section-gap-min: 3rem;
