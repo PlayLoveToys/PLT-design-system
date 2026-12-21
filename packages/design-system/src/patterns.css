@@ -126,7 +126,9 @@
   text-transform: var(--plt-label-transform);
 }
 .plt-product-card__compare-price {
-  color: color-mix(in oklab, var(--plt-color-base-content) 50%, transparent);
+  /* Full base-content: at 50% the struck price was about 2.4:1 on white (WCAG AA needs 4.5:1).
+   * The line-through and smaller size already set it apart from the current price. */
+  color: var(--plt-color-base-content);
   font-size: 0.75em;
   font-weight: 500;
   text-decoration: line-through;
